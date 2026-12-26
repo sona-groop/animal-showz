@@ -463,7 +463,7 @@ void adopt_screen() {
 		say(w.full_words(), true);
 		return;
 	}
-	bool gift = w.pets.length() == 0;
+	bool gift = w.raised() == 0;
 	menu@ m = make_menu((gift ? "Choose your " + (w.memories.length() == 0 ? "first" : "next") + " animal. This one is free, any animal you like." : "Adopt an animal. Choose any one, and it comes home with you today. You have " + w.money + " coins.") + nav_hint());
 	// The newest animals first, then the rest.
 	int first_new = species_by_sound("pony");

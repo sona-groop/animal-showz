@@ -272,3 +272,61 @@ pictures/pet_donkey.png (Donkey): "Equus asinus Kadzidłowo 001.jpg" by Lilly M,
   https://commons.wikimedia.org/wiki/File:Equus_asinus_Kadzid%C5%82owo_001.jpg
 pictures/pet_cow.png (Cow): "Cow portrait.jpg" by Pikaluk, CC BY 2.0.
   https://commons.wikimedia.org/wiki/File:Cow_portrait.jpg
+
+Who recorded the sounds of the things you do
+============================================
+
+These sounds use short parts of real recordings from Wikimedia Commons, cleaned
+up, mixed and sometimes made deeper or higher. The changed sounds are shared
+under the same licenses. The other sounds were made for this game.
+
+"Atmo – Wasserplatsch.mp3" by Burkhard Mücke, CC BY-SA 4.0. In: spa_swim.wav.
+  https://commons.wikimedia.org/wiki/File:Atmo_–_Wasserplatsch.mp3
+"Bathtub water splashes.ogg" by gradha, Public domain. In: task_wash.wav, salon_bath.wav, spa_mud.wav, spa_swim.wav, spa_soak.wav, spa_royal.wav.
+  https://commons.wikimedia.org/wiki/File:Bathtub_water_splashes.ogg
+"Box of chocolates and eating one.ogg" by ezwa, Public domain. In: task_bowl.wav, treat.wav.
+  https://commons.wikimedia.org/wiki/File:Box_of_chocolates_and_eating_one.ogg
+"Brushing teeth.ogg" by stephan, Public domain. In: salon_brush.wav.
+  https://commons.wikimedia.org/wiki/File:Brushing_teeth.ogg
+"Country night noise.ogg" by hc, Public domain. In: task_stars.wav.
+  https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg
+"Deodorant spray short.ogg" by ezwa, Public domain. In: salon_scent.wav.
+  https://commons.wikimedia.org/wiki/File:Deodorant_spray_short.ogg
+"Drinking a glass of wat.ogg" by ezwa, Public domain. In: task_drink.wav.
+  https://commons.wikimedia.org/wiki/File:Drinking_a_glass_of_wat.ogg
+"Fireworks end of act applause.ogg" by stephan, Public domain. In: clap.wav, cheer.wav.
+  https://commons.wikimedia.org/wiki/File:Fireworks_end_of_act_applause.ogg
+"Fountainnoise.ogg" by Secretlondon, CC BY-SA 3.0. In: spa_hottub.wav, amb_spa.wav.
+  https://commons.wikimedia.org/wiki/File:Fountainnoise.ogg
+"Frottement-mains.ogg" by Alci63, CC BY 3.0. In: cuddle.wav, salon_polish.wav, spa_massage.wav, spa_mask.wav, spa_soak.wav, spa_royal.wav.
+  https://commons.wikimedia.org/wiki/File:Frottement-mains.ogg
+"Hanging laundry.ogg" by ezwa, Public domain. In: clothes.wav, spa_towel.wav.
+  https://commons.wikimedia.org/wiki/File:Hanging_laundry.ogg
+"Heavy breathing 2.ogg" by ezwa, Public domain. In: task_play.wav, fetch.wav.
+  https://commons.wikimedia.org/wiki/File:Heavy_breathing_2.ogg
+"Hurray.ogg" by starlite, Public domain. In: cheer.wav.
+  https://commons.wikimedia.org/wiki/File:Hurray.ogg
+"Laura's heartbeat after exercise.wav" by EmilyHopeS, CC BY-SA 4.0. In: task_vet.wav.
+  https://commons.wikimedia.org/wiki/File:Laura's_heartbeat_after_exercise.wav
+"Pouring water in mug in sink.ogg" by earthcalling, Public domain. In: task_drink.wav.
+  https://commons.wikimedia.org/wiki/File:Pouring_water_in_mug_in_sink.ogg
+"Purring cat.oga" by Mysid, Public domain. In: cuddle.wav.
+  https://commons.wikimedia.org/wiki/File:Purring_cat.oga
+"Schnarchen 01.ogg" by Huhu Uet, CC BY-SA 3.0. In: task_sleep.wav.
+  https://commons.wikimedia.org/wiki/File:Schnarchen_01.ogg
+"Shower.ogg" by natalie, Public domain. In: spa_mud.wav.
+  https://commons.wikimedia.org/wiki/File:Shower.ogg
+"Space heater sound - bjornredtail.ogg" by bjornredtail, CC BY 3.0. In: salon_bath.wav, salon_style.wav.
+  https://commons.wikimedia.org/wiki/File:Space_heater_sound_-_bjornredtail.ogg
+"Turning a page.ogg" by planish, Public domain. In: task_story.wav.
+  https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg
+"Walkingongravel.ogg" by Secretlondon, CC BY-SA 3.0. In: walk.wav.
+  https://commons.wikimedia.org/wiki/File:Walkingongravel.ogg
+"Washing and drying ones face.ogg" by ezwa, Public domain. In: spa_mask.wav, spa_towel.wav, spa_royal.wav.
+  https://commons.wikimedia.org/wiki/File:Washing_and_drying_ones_face.ogg
+"Water bubbles chortling.ogg" by stephan, Public domain. In: task_wash.wav, salon_bath.wav, spa_hottub.wav.
+  https://commons.wikimedia.org/wiki/File:Water_bubbles_chortling.ogg
+"Water sloshing in a small bottle.ogg" by tamanders, Public domain. In: spa_mud.wav, spa_mask.wav.
+  https://commons.wikimedia.org/wiki/File:Water_sloshing_in_a_small_bottle.ogg
+"Water vaporizing on hot stones.ogg" by natalie, Public domain. In: spa_steam.wav.
+  https://commons.wikimedia.org/wiki/File:Water_vaporizing_on_hot_stones.ogg

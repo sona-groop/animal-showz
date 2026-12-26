@@ -963,6 +963,19 @@ class PawView {
 			rect(x + w * 0.45, y + 20.0, 16.0, 60.0, 120, 120, 130);
 			circle(x + w * 0.45 + 8.0, y + 20.0, 18.0, 240, 120, 170);
 			label_box("Beauty Salon", x + w / 2.0, y + h * 0.78);
+		} else if (place == PLACE_SPA) {
+			// Soft lilac walls, candles, warm stones and a steaming pool.
+			rect(x, y, w, h, 215, 205, 235);
+			rect(x, y + h * 0.7, w, h * 0.3, 170, 140, 110);
+			rect(x + w * 0.52, y + h * 0.62, w * 0.42, h * 0.2, 90, 190, 210);
+			for (int k = 0; k < 7; k++) circle(x + w * 0.56 + float(k) * w * 0.05, y + h * 0.56 + sin(anim * 1.2 + float(k)) * 8.0, 10.0, 240, 245, 250);
+			label_box("Warm pool", x + w * 0.73, y + h * 0.84);
+			for (int k = 0; k < 3; k++) {
+				rect(x + 40.0 + float(k) * 34.0, y + h * 0.58, 14.0, 34.0, 250, 240, 220);
+				circle(x + 47.0 + float(k) * 34.0, y + h * 0.56 + sin(anim * 5.0 + float(k)) * 1.5, 6.0, 255, 180, 60);
+			}
+			for (int k = 0; k < 3; k++) circle(x + 190.0, y + h * 0.68 - float(k) * 16.0, 20.0 - float(k) * 5.0, 90, 95, 105);
+			label_box("Pet Spa", x + w / 2.0, y + h * 0.1);
 		} else if (place == PLACE_CAMP) {
 			// Night woods, a tent, a crackling campfire and a lake.
 			rect(x, y, w, h, 20, 30, 55);

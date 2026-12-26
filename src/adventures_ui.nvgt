@@ -295,6 +295,7 @@ void player_name_screen() {
 	string n = spell_name_screen("character");
 	if (clean_name(n).empty()) return;
 	w.player_name = clean_name(n);
+	if (@w.my_animal() != null) w.my_animal().nickname = w.player_name;
 	say("Hello, " + w.player_name + "!", true);
 	w.save();
 }

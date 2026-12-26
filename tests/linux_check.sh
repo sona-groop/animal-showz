@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Plays Animal Showz in a private test setup: its own runtime folder, home,
-# D-Bus session, hidden display (Xvfb :92 to :95), silent sound server and a
+# D-Bus session, hidden display (Xvfb :92 to :96), silent sound server and a
 # stand-in for Linda. Nothing reaches your screen, speakers or the screen
 # reader you are using. Pictures go to tests/shots.
 # PART=1 is a new game, PART=2 the show and games, PART=3 shopping, the salon
-# and lists, PART=4 ten animals and a goodbye. They can run side by side.
+# and lists, PART=4 ten animals and a goodbye, PART=5 What Animal Are You, the
+# Pet Spa and signing in. They can run side by side.
 # Run: nix-shell -p 'python3.withPackages(p:[p.pygobject3])' dbus xvfb pulseaudio xdotool imagemagick --run tests/linux_check.sh
 # It tests result/bin/animal-showz, so run nix-build first.
 set -u
@@ -63,6 +64,8 @@ play_until() {
   done
   echo "NEVER HEARD: $1"; bad=1; return 1
 }
+# Spells a password: the number that is this many steps up from Done, four times.
+secret() { local n; sleep 0.5; for n in $(seq 1 "$1"); do key Up; done; key Return 0.6; enter 3; pick "Done"; }
 enter() { local n; for n in $(seq 1 "$1"); do key Return 0.45; done; }
 leo() { # a saved game with Leo the Lion at this level
   { printf 'version=5\nmoney=20000\nplace=7\ncompanion=1\nnext_id=11\ngift_day=0\nplayer_name=Josh\n'
@@ -106,10 +109,25 @@ case $P in
   pick "Say goodbye to Leo"; pick "Adopt a new animal"; pick "Goat"; key Escape 0.9; shot 4-3-after
   pick "My Animals"; pick "Memory book"; shot 4-4-memories
   W=("there is room for 10 at a time" "Leo lived a long and happy life" "room for 1 new animal" "You adopted a Goat" "Memory book. 1 animal you loved" "Leo the Lion, boy");;
+5)
+  pick "Yes! Find my animal"; sleep 1; shot 5-1-question; enter 10; sleep 0.5; key Return 2; shot 5-2-answer
+  pick "I am the"; pick "L"; pick "E"; pick "O"; pick "Done" 45; sleep 1; shot 5-3-me; pick "Go on"; sleep 1
+  pick "Pet Spa"; sleep 1; shot 5-4-spa; pick "Warm Stone"; pick "Mud Bath"; pick "Royal"; sleep 0.5; key Escape 0.9
+  pick "My Animals"; pick "Adopt an animal. This one is free"; pick "Pony"; pick "Not now"; sleep 0.5
+  pick "Game menu"; pick "Sign in and save"; pick "Make a new player"; pick "Use the name Leo"; pick "Yes, it is my game"
+  pick "Yes, make a password"; secret 3; secret 3; sleep 1; shot 5-signed-in
+  pick "Save my progress now"; pick "Copy a backup code"; pick "Sign out"; sleep 1; key Escape 1; shot 5-guest-title
+  pick "Sign in and save"; pick "Sign in"; pick "Leo"; secret 4; sleep 1
+  pick "Sign in"; pick "Leo"; secret 3; sleep 1; key Escape 1
+  pick "Continue your game"; sleep 1; shot 5-continued
+  W=("What Animal Are You? 11 questions" "Question 11" "You are... the" "Your animal name is" "Hello, Leo the" "Pet Spa. Take a deep breath" "Warm stones" "warm mud" "Royal Spa Day" "You adopted a Pony" "Welcome, Leo! You are signed in, and all your progress is kept" "Your password is set" "You are signed in as Leo" "Your progress is saved" "Your backup code is copied" "You are signed out" "Who is playing" "That is not the right password" "Welcome back, Leo! You are signed in" "Show Grounds");;
 esac
 sleep 0.5; cleanup; trap - EXIT
 fail=$bad
 for want in "${W[@]}"; do grep -qi "SAY: .*$want" "$LOG" && echo "ok: $want" || { echo "MISSING: $want"; fail=1; }; done
+if [ "${PART:-1}" = 5 ]; then # the files: one player, their game, no guest game, and never the password
+  grep -q "^player=1,Leo,[0-9a-f]\{32\},[0-9a-f]\{64\}$" "$SAVE/players.txt" && [ -s "$SAVE/player-1.txt" ] && [ ! -e "$SAVE/save.txt" ] && echo "ok: the files" || { echo "The files are not right:"; ls "$SAVE"; fail=1; }
+fi
 [ -n "${SPOKEN_COPY:-}" ] && cp "$LOG" "$SPOKEN_COPY"
 [ $fail = 0 ] && echo "Animal Showz check, part $P, passed." || { echo "Animal Showz check, part $P, failed. Game output:"; tail -20 "$T/game.log"; }
 exit $fail

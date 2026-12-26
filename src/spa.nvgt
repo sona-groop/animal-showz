@@ -1,0 +1,46 @@
+// The Pet Spa: warm, slow treatments. The rules are first, the screen after.
+// Every treatment rests an animal, makes it happier and freshens its looks.
+// It also helps it grow, once between shows, races and training games.
+
+const int SPA_ROYAL = 9;
+const int SPA_COUNT = 10;
+const int SPA_GROWTH_BIT = 1 << NEED_COUNT; // kept with the kinds of care done
+
+string[] g_spa_names = {"Warm Stone Massage", "Bubbly Hot Tub", "Mud Bath", "Steam Room", "Blueberry Face Mask", "Warm Towel Wrap",
+	"Swim in the Warm Pool", "Warm Soak and Foot Rub", "Quiet Time with Soft Bells", "Royal Spa Day"};
+int[] g_spa_prices = {60, 50, 45, 40, 35, 30, 40, 35, 25, 200};
+string[] g_spa_about = {"Smooth, warm stones and a slow back rub.", "Warm water and a thousand bubbles.", "Soft, warm mud, then a rinse.",
+	"Warm mist that smells of mint.", "A gentle fruit mask, washed off with a soft cloth.", "A big, fluffy towel, warm from the dryer.",
+	"A slow swim in calm, warm water.", "A warm soak, then a gentle rub.", "Dim lights, soft pillows and singing bowls.",
+	"A swim, a massage, a face mask, a warm towel and soft bells. Helps your animal grow the most."};
+string[] g_spa_text = {"Warm stones, and a slow, gentle massage. NAME sighs and melts like butter.", "NAME sinks into the hot tub up to the chin. Bubbles tickle everywhere!",
+	"Squish, squelch! NAME rolls in the warm mud, and then a rinse makes everything shine.", "Warm mist drifts all around. NAME breathes in, and out, and closes both eyes.",
+	"A cool blueberry mask, dabbed on so gently. NAME tries to lick it off!", "NAME is wrapped up in a warm towel, like a cozy little burrito.",
+	"NAME glides through the warm, quiet water, slow and easy.", "A warm soak, then a soft rub. NAME wiggles with joy.",
+	"A singing bowl hums. NAME curls up on the pillows and dreams.", "A Royal Spa Day! A swim, a massage, a face mask, a warm towel and soft bells. NAME glows from head to tail."};
+
+bool spa_service(World@ w, int service) {
+	Pet@ p = w.current();
+	if (@p == null || p.is_egg()) {
+		w.emit(EV_INFO, 0, "Choose an animal first.");
+		return false;
+	}
+	if (service < 0 || service >= SPA_COUNT) return false;
+	int price = g_spa_prices[service];
+	if (w.money < price) {
+		w.emit(EV_NO_MONEY, price, "Not enough coins. The " + g_spa_names[service] + " costs " + price + ", you have " + w.money + ".");
+		return false;
+	}
+	w.money -= price;
+	p.happy += (service == SPA_ROYAL) ? 3 : 1;
+	p.energy = PLAY_ENERGY;
+	p.show_wait = 0.0;
+	p.groomed = true;
+	w.emit(EV_SPA, service, g_spa_text[service].replace("NAME", p.name(), true) + " " + p.They() + " is rested and happy. You have " + w.money + " coins.");
+	w.count(TA_SPA);
+	if ((p.cared & SPA_GROWTH_BIT) == 0) {
+		p.cared |= SPA_GROWTH_BIT;
+		w.add_growth(p, service == SPA_ROYAL ? 3 : 1);
+	}
+	return true;
+}

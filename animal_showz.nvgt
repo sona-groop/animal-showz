@@ -19,6 +19,11 @@
 #include "src/adventures_ui.nvgt"
 #include "src/brain_games.nvgt"
 #include "src/show_ui.nvgt"
+#include "src/players_ui.nvgt"
+#include "src/spa.nvgt"
+#include "src/spa_ui.nvgt"
+#include "src/my_animal.nvgt"
+#include "src/my_animal_ui.nvgt"
 
 World@ g_world = null;   // the game being played, or null on the title menus
 PawAudio g_audio;
@@ -158,10 +163,12 @@ void show_grounds_screen() {
 		m.add_item("Dress up " + n, "dress");
 		m.add_item("Animal Shopping Center: jackets, sweaters, dresses, bow ties and more", "mall");
 		m.add_item("Beauty Salon: baths, fur styles, nail polish and more", "salon");
+		m.add_item("Pet Spa: massage, hot tub, mud bath and more", "spa");
 		m.add_item("Ribbon wall: " + total_ribbons(p) + (total_ribbons(p) == 1 ? " ribbon" : " ribbons"), "ribbons");
 		m.add_item("Daily goals: " + w.goals_done() + " of " + GOALS_A_DAY + " done today", "goals");
 		m.add_item("Achievements: " + w.achieved.length() + " of " + g_achievements.length(), "achieve");
-		m.add_item("My Animals: " + w.pets.length() + " of " + MAX_PETS + ". Choose, adopt, or open the memory book", "animals");
+		m.add_item("My Animals: " + w.raised() + " of " + MAX_PETS + ". Choose, adopt, or open the memory book", "animals");
+		m.add_item(@w.my_animal() == null ? "What Animal Are You? Find your animal and your animal name" : "What Animal Are You? You are " + w.my_animal().name() + " the " + g_species[w.my_animal().species].name + ". Play again", "me");
 		m.add_item("Game menu", "menu");
 		m.focus_first_item = false;
 		int at = keep.empty() ? 0 : m.get_item_index(keep);
@@ -206,6 +213,11 @@ void show_grounds_screen() {
 		} else if (id == "salon") {
 			go_place(PLACE_SALON);
 			salon_screen();
+		} else if (id == "spa") {
+			go_place(PLACE_SPA);
+			spa_screen();
+		} else if (id == "me") {
+			my_animal_screen(w);
 		} else if (id == "ribbons") {
 			ribbon_wall_screen(p);
 		} else if (id == "goals") {
@@ -264,9 +276,9 @@ void care_screen() {
 void animals_screen() {
 	World@ w = g_world;
 	while (true) {
-		menu@ m = make_menu("My Animals. You have " + w.pets.length() + ", with room for " + MAX_PETS + ". Choose one to be your star." + nav_hint());
-		for (uint i = 0; i < w.pets.length(); i++) m.add_item(w.pets[i].describe() + (w.pets[i].id == w.companion ? ", with you now" : ""), "" + w.pets[i].id);
-		m.add_item("Adopt an animal", "adopt");
+		menu@ m = make_menu("My Animals. You raise " + w.raised() + ", with room for " + MAX_PETS + ". Choose one to be your star." + nav_hint());
+		for (uint i = 0; i < w.pets.length(); i++) m.add_item((w.pets[i].me ? "You: " : "") + w.pets[i].describe() + (w.pets[i].id == w.companion ? ", with you now" : ""), "" + w.pets[i].id);
+		m.add_item("Adopt an animal" + (w.raised() == 0 ? ". This one is free" : ""), "adopt");
 		if (w.memories.length() > 0) m.add_item("Memory book: " + w.memories.length() + (w.memories.length() == 1 ? " animal" : " animals") + " you loved", "memories");
 		m.add_item("Go back", "back");
 		string id = run_menu(m);
@@ -466,6 +478,7 @@ void game_menu() {
 		m.add_item("Back to the game", "resume");
 		m.add_item("Hear how your animal is doing", "status");
 		m.add_item("Change your avatar", "avatar");
+		m.add_item("Sign in and save progress", "sign");
 		m.add_item("How to play", "help");
 		m.add_item("Learn the sounds", "sounds");
 		m.add_item("Settings", "settings");
@@ -475,8 +488,13 @@ void game_menu() {
 		@g_world = null;
 		@g_view.world = saved;
 		string id = run_menu(m);
+		bool other_game = id == "sign" && sign_in_screen(saved);
 		@g_world = saved;
 		g_tick_timer.restart();
+		if (other_game) {
+			g_quit_to_title = true;
+			break;
+		}
 		if (id.empty() || id == "resume") break;
 		if (id == "status") say(g_world.status(), true);
 		else if (id == "avatar") avatar_screen();
@@ -500,15 +518,21 @@ void learn_sounds() {
 		names.insert_last(g_species[i].name + ": " + g_species[i].word);
 		files.insert_last("pet_" + g_species[i].sound);
 	}
-	string[] more_names = {"Filling a bowl", "Bath", "A nap", "Playing", "Story time", "Vet checkup", "Watching the stars",
-		"Coins earned", "A new animal", "Growing up", "Buying something", "Not enough coins", "Winning a ribbon", "Changing your avatar", "Daily gift", "Walking",
-		"Show Grounds", "Training Field", "Cozy Barn", "Animal Shopping Center", "Beauty Salon", "Salon treatment", "The crowd cheers",
-		"Climbing show levels", "Eating a treat", "Right answer", "Wrong answer", "Jumping an obstacle", "Pulling the sled",
+	string[] more_names = {"Eating from the food bowl", "Drinking fresh water", "Bath", "A nap", "Running and playing", "Story time", "Vet checkup, a heartbeat", "Night, watching the stars",
+		"Cuddling", "Playing fetch", "Dance party", "Taking a photo", "People clapping", "Putting on clothes", "Walking", "Eating a treat",
+		"Salon: bath and blow-dry", "Salon: brushing", "Salon: nail trim", "Salon: new fur style", "Salon: nail polish", "Salon: scent",
+		"Spa: warm stone massage", "Spa: hot tub", "Spa: mud bath", "Spa: steam room", "Spa: face mask", "Spa: warm towel", "Spa: warm pool", "Spa: warm soak", "Spa: soft bells", "Spa: Royal Spa Day",
+		"Coins earned", "A new animal", "Growing up", "Buying something", "Not enough coins", "Winning a ribbon", "Changing your avatar", "Daily gift",
+		"Show Grounds", "Training Field", "Cozy Barn", "Animal Shopping Center", "Beauty Salon", "Pet Spa", "The crowd cheers",
+		"Climbing show levels", "Right answer", "Wrong answer", "Jumping an obstacle", "Pulling the sled",
 		"Race start", "Galloping", "Daily goal done", "Achievement", "Saying goodbye"};
-	string[] more_files = {"task_bowl", "task_wash", "task_sleep", "task_play", "task_story", "task_vet", "task_stars",
-		"coins", "hatch", "grow_up", "buy", "no_money", "ribbon", "avatar", "gift", "walk",
-		"amb_show", "amb_park", "amb_home", "amb_mall", "amb_salon", "salon", "cheer",
-		"show_level", "treat", "correct", "wrong", "hop", "pull",
+	string[] more_files = {"task_bowl", "task_drink", "task_wash", "task_sleep", "task_play", "task_story", "task_vet", "task_stars",
+		"cuddle", "fetch", "dance", "photo", "clap", "clothes", "walk", "treat",
+		"salon_bath", "salon_brush", "salon_nails", "salon_style", "salon_polish", "salon_scent",
+		"spa_massage", "spa_hottub", "spa_mud", "spa_steam", "spa_mask", "spa_towel", "spa_swim", "spa_soak", "spa_bells", "spa_royal",
+		"coins", "hatch", "grow_up", "buy", "no_money", "ribbon", "avatar", "gift",
+		"amb_show", "amb_park", "amb_home", "amb_mall", "amb_salon", "amb_spa", "cheer",
+		"show_level", "correct", "wrong", "hop", "pull",
 		"race_start", "gallop", "goal", "achievement", "farewell"};
 	for (uint i = 0; i < more_names.length(); i++) {
 		names.insert_last(more_names[i]);
@@ -600,12 +624,16 @@ void how_to_play() {
 		"My Animals: you can have up to 10 at a time. Choose which one is your star, or adopt any of 62 kinds: dogs, cats, horses, ponies, monkeys, tigers, bears, elephants, and magical ones too.",
 		"Treats: the treat jar is never empty and always free. Give as many as you like. A treat makes an animal happier, and wakes up one that is resting after a show.",
 		"Beauty has 10 levels, from Cute to Breathtaking. Grooming Day, the Dress Up Challenge, clothes and the Beauty Salon all help. Happiness has 8 levels.",
+		"Pet Spa: ten warm, slow treatments, like a stone massage, a hot tub, a mud bath and a Royal Spa Day. Each one rests your animal and makes it happier and prettier. It helps it grow once between shows, races and games.",
+		"What Animal Are You? Eleven friendly questions find the animal that is most like you, and your animal name. Then that is you in the game, by that name. You can be in shows, races and games yourself. Your own animal takes no room, so you can still raise 10 others, and it never grows too old. Play again any time to become another animal; you keep your levels and ribbons.",
 		"Tricks: choose Play with your animal. Each kind of animal has 5 tricks. You can also cuddle, play fetch, dance and take a photo.",
 		"Animal Shopping Center: ten shops with jackets, sweaters, dresses, bow ties, collars, hats, glasses, shoes, shirts and whole outfits, and also everyday clothes and costumes. Clothes are yours to keep, and any of your animals can wear them. A costume made for one kind of animal fits only that kind.",
 		"Walks: 8 steps, and things happen on the way. Choose what to do, and find coins. Make friends: play Tag, Tug of War, Memory Match, Tic Tac Toe and more with other animals. Walks and games make your animal tired. It rests by itself, and a nap in the barn helps at once.",
-		"Daily goals: five new goals every day. Each one pays 150 coins, and all five pay 500 more. Achievements: 100 of them, from Bronze to Rainbow. Daily gift: open it once a day, for more coins each day in a row.",
+		"Daily goals: five new goals every day. Each one pays 150 coins, and all five pay 500 more. Achievements: 105 of them, from Bronze to Rainbow. Daily gift: open it once a day, for more coins each day in a row.",
 		"Your avatar: the person you play as. Choose Change your avatar in the game menu.",
 		"Every animal has its own sound, from a real animal, and its picture is a real photo. Hear them all in Learn the sounds.",
+		"Sign in and save progress: find it on the title menu and in the game menu. Up to 20 players can play on one device, each with their own name and their own animals. A password is up to you. Your game saves by itself, and you can also choose Save my progress now. You can play as a guest without signing in.",
+		"Backup code: to take your game to another device, or to keep it safe, choose Copy a backup code of my game and paste it into an e-mail to yourself. On the other device, copy the code and choose Bring back a game from a backup code.",
 		"Keys: arrows and Enter to choose, Escape to go back or open the game menu, S to hear how your animal is doing. The game saves by itself.",
 		"Mouse: point at a choice and click it. Right click goes back. Touch screen on a computer: tap a choice, or use the Up, Down and Back buttons."
 	};
@@ -624,21 +652,28 @@ void how_to_play() {
 // ---- Starting ----
 
 string save_path() {
-	return get_preferences_path("SonaGroop", "AnimalShowz") + "/save.txt";
+	return g_players.path();
 }
 
 void start_game(bool fresh) {
 	World w;
 	w.save_path = save_path();
+	string my_name = @g_players.me() == null ? "" : g_players.me().name;
 	string hi = "";
 	if (fresh || !w.load()) {
 		w.new_game();
+		w.player_name = my_name;
 		w.save();
 		@g_view.world = w;
-		menu@ c = make_menu("Welcome to Animal Showz! First, do you want to make your avatar, the person you play as?" + nav_hint());
-		c.add_item("Yes, make my avatar now", "yes");
-		c.add_item("Later. I can do it from the game menu", "no");
-		if (run_menu(c) == "yes") avatar_screen();
+		while (true) {
+			menu@ c = make_menu("Welcome to Animal Showz! First, would you like to find out what animal you are?" + nav_hint());
+			c.add_item("Yes! Find my animal and my animal name", "me");
+			c.add_item("Make my avatar, the person I play as", "avatar");
+			c.add_item("Later. I can do both in the game", "no");
+			string id = run_menu(c);
+			if (id == "avatar") avatar_screen();
+			else if (id != "me" || my_animal_screen(w)) break;
+		}
 		if (w.player_name.empty()) player_name_screen();
 	} else {
 		say(w.player_name.empty() ? "Welcome back!" : "Welcome back, " + w.player_name + "!", false);
@@ -665,6 +700,7 @@ void main() {
 	init_avatar_parts();
 	g_view.setup(show_window("Animal Showz"));
 	g_settings.load();
+	g_players.setup(get_preferences_path("SonaGroop", "AnimalShowz"), "AnimalShowz");
 	g_touch_mode = g_settings.touch_mode;
 	g_audio.apply(g_settings);
 	touch_setup();
@@ -672,11 +708,12 @@ void main() {
 	bool first = true;
 	while (true) {
 		bool has_save = file_exists(save_path());
-		menu@ m = make_menu("Animal Showz. Every animal can be a star." + nav_hint());
+		menu@ m = make_menu("Animal Showz. Every animal can be a star." + signed_in_words() + nav_hint());
 		m.intro_interrupt = !first;
 		first = false;
 		if (has_save) m.add_item("Continue your game", "continue");
 		m.add_item(has_save ? "Start over with a new game" : "New game", "new");
+		m.add_item("Sign in and save progress", "sign");
 		m.add_item("How to play", "help");
 		m.add_item("Learn the sounds", "sounds");
 		m.add_item("Settings", "settings");
@@ -691,7 +728,8 @@ void main() {
 				if (run_menu(c) != "yes") continue;
 			}
 			start_game(true);
-		} else if (id == "help") how_to_play();
+		} else if (id == "sign") sign_in_screen(null);
+		else if (id == "help") how_to_play();
 		else if (id == "sounds") learn_sounds();
 		else if (id == "settings") settings_menu();
 		else if (id == "exit" || id.empty()) break;

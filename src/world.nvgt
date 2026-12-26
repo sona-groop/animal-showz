@@ -403,12 +403,12 @@ int golden_years(Pet@ p) {
 
 // The golden year it is in now, from 1, or 0 before the top level.
 int golden_year(Pet@ p) {
-	if (p.is_egg() || p.level < MAX_LEVEL) return 0;
+	if (p.is_egg() || p.me || p.level < MAX_LEVEL) return 0; // you never grow too old
 	return ph_clampi(p.golden / CARE_PER_YEAR + 1, 1, golden_years(p));
 }
 
 bool life_is_over(Pet@ p) {
-	return !p.is_egg() && p.level >= MAX_LEVEL && p.golden >= golden_years(p) * CARE_PER_YEAR;
+	return !p.is_egg() && !p.me && p.level >= MAX_LEVEL && p.golden >= golden_years(p) * CARE_PER_YEAR;
 }
 
 // A pet you loved, kept in the memory book.
@@ -503,7 +503,8 @@ const int PLACE_CAMP = 16;
 const int PLACE_BEACH = 17;
 const int PLACE_WOODS = 18;   // Egg Hunt Woods
 const int PLACE_MALL = 19;    // Pet Shopping Center
-const int PLACE_COUNT = 20;
+const int PLACE_SPA = 20;     // Pet Spa (Animal Showz)
+const int PLACE_COUNT = 21;
 
 string place_name(int p) {
 	if (p == PLACE_HOME) return "Cozy Barn";
@@ -526,6 +527,7 @@ string place_name(int p) {
 	if (p == PLACE_BEACH) return "Beach";
 	if (p == PLACE_WOODS) return "Egg Hunt Woods";
 	if (p == PLACE_MALL) return "Animal Shopping Center";
+	if (p == PLACE_SPA) return "Pet Spa";
 	return "Somewhere";
 }
 
@@ -1019,6 +1021,7 @@ class Pet {
 	bool groomed = false;   // fresh from the salon (until it next gets dirty)
 	int show_wins = 0;      // first places at the Pet Show
 	float show_wait = 0.0;  // seconds until it can be in the show again (not saved)
+	bool me = false;        // the player: What Animal Are You?
 	int golden = 0;         // shows, races and games since the top level: its golden years
 	int cared = 0;          // care it had since the last show or game: one bit for each kind
 	// Pet Show Star (Paw Haven 1.4.0).
@@ -1159,6 +1162,7 @@ const int EV_SCORE = 36;      // a training game or race is over; val: levels cl
 const int EV_WINRIBBON = 37;  // a ribbon from training games; val: its rank
 const int EV_GOAL = 38;       // a daily goal is done; val: 1 when all are done
 const int EV_ACHIEVE = 39;    // an achievement; val: its id
+const int EV_SPA = 41;        // a Pet Spa treatment; val: which
 const int EV_ADOPT = 40;      // adopted an animal; val: the species
 
 class WorldEvent {
@@ -1377,11 +1381,22 @@ class World {
 	// ---- Room for ten pets ----
 
 	bool has_room() {
-		return int(pets.length()) < MAX_PETS;
+		return raised() < MAX_PETS;
+	}
+
+	// The player's own animal, or null before What Animal Are You?
+	Pet@ my_animal() {
+		for (uint i = 0; i < pets.length(); i++) if (pets[i].me) return pets[i];
+		return null;
+	}
+
+	// How many animals you raise. Your own animal takes no room.
+	int raised() {
+		return int(pets.length()) - (@my_animal() == null ? 0 : 1);
 	}
 
 	string full_words() {
-		return "You have " + pets.length() + " animals, and there is room for " + MAX_PETS + " at a time. You can adopt a new one when there is room.";
+		return "You have " + raised() + " animals, and there is room for " + MAX_PETS + " at a time. You can adopt a new one when there is room.";
 	}
 
 	// An egg you were given or found. With no room for it, a kind neighbor
@@ -1433,7 +1448,7 @@ class World {
 			for (uint i = 0; i < pets.length(); i++) if (!pets[i].is_egg()) { companion = pets[i].id; break; }
 			t = current().name() + " is with you now. ";
 		}
-		int room = MAX_PETS - int(pets.length());
+		int room = MAX_PETS - raised();
 		if (room > 0) t += "You have room for " + room + (room == 1 ? " new animal." : " new animals.");
 		return t;
 	}
@@ -1525,7 +1540,7 @@ class World {
 	// lives on, and is ready to be cared for again.
 	void activity_done(Pet@ p) {
 		p.cared = 0;
-		if (p.level >= MAX_LEVEL) {
+		if (p.level >= MAX_LEVEL && !p.me) {
 			int before = golden_year(p);
 			p.golden++;
 			int year = golden_year(p);
@@ -1577,7 +1592,7 @@ class World {
 			p.set_level(p.level + 1);
 			int coins = level_reward(p.level);
 			money += coins;
-			string top = (p.level == MAX_LEVEL) ? " That is the top level! " + p.name() + " has " + golden_years(p) + " golden years ahead." : "";
+			string top = (p.level == MAX_LEVEL) ? " That is the top level!" + (p.me ? "" : " " + p.name() + " has " + golden_years(p) + " golden years ahead.") : "";
 			emit(EV_LEVEL, p.level, p.name() + " reached level " + p.level + " of " + MAX_LEVEL + "!" + top + " Plus " + coins + " coins.");
 			if (p.age != old_age) emit(EV_GROW, p.age, p.name() + " grew up! Now " + age_name(p.age) + ".");
 		}
@@ -1939,6 +1954,7 @@ class World {
 		if (n.empty()) return false;
 		p.nickname = n;
 		p.name_asked = true;
+		if (p.me) player_name = n;
 		emit(EV_INFO, 0, "Your " + g_species[p.species].name + " is called " + n + " now.");
 		return true;
 	}
@@ -2129,7 +2145,7 @@ class World {
 		s += " With you: " + p.describe() + ".";
 		if (!p.is_egg() && !p.wearing_text().empty()) s += " Wearing " + p.wearing_text() + ".";
 		if (!p.is_egg() && p.level < MAX_LEVEL) s += " " + p.xp + " of " + tasks_to_level_up(p.level) + " steps to level " + (p.level + 1) + ".";
-		else if (!p.is_egg()) s += " Top level! Golden year " + golden_year(p) + " of " + golden_years(p) + ".";
+		else if (!p.is_egg()) s += " Top level!" + (p.me ? "" : " Golden year " + golden_year(p) + " of " + golden_years(p) + ".");
 		if (task_need != NEED_NONE) s += " " + place_task_words(place, task_need) + ", almost done.";
 		else if (p.need != NEED_NONE) s += " " + p.They() + " " + need_is(p.need) + ". " + need_hint(p.need) + ".";
 		else s += " " + p.They() + " is " + (p.is_egg() ? "happy" : happy_name(p)) + ".";
@@ -2157,6 +2173,7 @@ class World {
 		// Show life comes after the pets, so each line finds its pet.
 		for (uint i = 0; i < pets.length(); i++) if (!pets[i].is_egg()) s += save_show(pets[i]);
 		for (uint i = 0; i < pets.length(); i++) if (pets[i].golden > 0 || pets[i].cared > 0) s += "golden=" + pets[i].id + "," + pets[i].golden + "," + pets[i].cared + "\n";
+		if (@my_animal() != null) s += "me=" + my_animal().id + "\n";
 		for (uint i = 0; i < memories.length(); i++) {
 			Memory@ m = memories[i];
 			s += "memory=" + m.species + "," + (clean_name(m.nickname).empty() ? "~" : clean_name(m.nickname)) + "," + m.gender + "," + m.show_level + "," + m.ribbons + "," + m.care + "\n";
@@ -2217,6 +2234,10 @@ class World {
 			else if (k == "steps_walked") steps_walked = parse_int(v);
 			else if (k == "shells") shells = parse_int(v);
 			else if (k == "petshow") load_show(this, v);
+			else if (k == "me") {
+				Pet@ p = find_pet(parse_int(v));
+				if (@p != null && !p.is_egg() && @my_animal() == null) p.me = true;
+			}
 			else if (k == "golden") {
 				string[]@ f = v.split(",");
 				Pet@ p = (f.length() >= 2) ? find_pet(parse_int(f[0])) : null;

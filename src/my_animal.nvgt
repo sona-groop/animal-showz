@@ -1,0 +1,160 @@
+// What Animal Are You? Eleven friendly questions find the animal that is most
+// like you, and your animal name. Then you are that animal in the game.
+// The same answers always give the same animal and name. It is only for fun.
+
+const int TRAIT_BRAVE = 0;
+const int TRAIT_GENTLE = 1;
+const int TRAIT_PLAYFUL = 2;
+const int TRAIT_CLEVER = 3;
+const int TRAIT_CALM = 4;
+const int TRAIT_SPARKLING = 5;
+const int TRAIT_FREE = 6;
+const int TRAIT_LOYAL = 7;
+const int TRAIT_COUNT = 8;
+
+string[] g_trait_words = {"brave", "gentle", "playful", "clever", "calm", "sparkling", "adventurous", "loyal"};
+
+// A question, then four answers: words, main trait, second trait.
+class SelfQuestion {
+	string text;
+	string[] answers;
+	int[] main;
+	int[] second;
+}
+
+SelfQuestion@[] g_self_questions;
+
+void add_self_question(const string&in text, string[]@ answers, int[]@ traits) {
+	SelfQuestion q;
+	q.text = text;
+	q.answers = answers;
+	for (uint i = 0; i < answers.length(); i++) {
+		q.main.insert_last(traits[i * 2]);
+		q.second.insert_last(traits[i * 2 + 1]);
+	}
+	g_self_questions.insert_last(q);
+}
+
+void init_self_questions() {
+	if (g_self_questions.length() > 0) return;
+	{ string[] a = {"Explore somewhere new", "Curl up somewhere cozy", "Play games with friends", "Learn how something works"};
+	int[] t = {6, 0, 4, 1, 2, 7, 3, 4}; add_self_question("It is a free day. What sounds best?", a, t); }
+	{ string[] a = {"I stand up for them", "I sit beside them and listen", "I make them laugh", "I think of a way to fix it"};
+	int[] t = {0, 7, 1, 4, 2, 5, 3, 7}; add_self_question("A friend is sad. What do you do?", a, t); }
+	{ string[] a = {"On the stage", "Behind the scenes, helping", "In a seat with my best friend", "Making up the whole idea"};
+	int[] t = {5, 2, 7, 1, 7, 4, 3, 5}; add_self_question("There is a show in town. Where are you?", a, t); }
+	{ string[] a = {"I go first", "I look at the map", "I sing on the way", "I walk slowly and enjoy it"};
+	int[] t = {0, 6, 3, 0, 2, 6, 4, 6}; add_self_question("You come to a path you have never walked. What do you do?", a, t); }
+	{ string[] a = {"The warm sun on a party day", "Soft rain on the roof", "A big, wild wind", "The first quiet snow"};
+	int[] t = {5, 6, 1, 7, 6, 5, 4, 5}; add_self_question("Which weather do you like best?", a, t); }
+	{ string[] a = {"Kind", "Funny", "Smart", "Strong"};
+	int[] t = {1, 2, 2, 3, 3, 6, 0, 1}; add_self_question("Which word would you most like people to say about you?", a, t); }
+	{ string[] a = {"Something shiny to wear", "A puzzle or a book", "A soft blanket", "A ticket to anywhere"};
+	int[] t = {5, 0, 3, 1, 1, 5, 6, 3}; add_self_question("You may have one present. Which one?", a, t); }
+	{ string[] a = {"I run to see what it is", "I stay close to my family", "I keep still and listen", "I make up a story about it"};
+	int[] t = {0, 3, 7, 0, 4, 3, 2, 1}; add_self_question("You hear a strange noise at night. What do you do?", a, t); }
+	{ string[] a = {"The mountains", "The sea", "A big city full of lights", "Home, with the people I love"};
+	int[] t = {0, 4, 6, 4, 5, 3, 7, 2}; add_self_question("Where does your heart feel happiest?", a, t); }
+	{ string[] a = {"By trying it right away", "By watching quietly first", "By playing with it", "With someone I trust beside me"};
+	int[] t = {6, 2, 4, 7, 2, 0, 7, 3}; add_self_question("How do you like to learn something new?", a, t); }
+	{ string[] a = {"I win, and the crowd cheers", "Everybody has fun", "I help someone who fell", "I stay relaxed the whole time"};
+	int[] t = {5, 7, 2, 5, 1, 0, 4, 2}; add_self_question("You are in a race. What is the best part?", a, t); }
+}
+
+// How much each animal is like each trait: most, second, third.
+class SelfAnimal {
+	int species;
+	int a;
+	int b;
+	int c;
+	SelfAnimal() {}
+	SelfAnimal(string snd, int x, int y, int z) { species = species_by_sound(snd); a = x; b = y; c = z; }
+	int score(int[]@ traits) { return traits[a] * 3 + traits[b] * 2 + traits[c]; }
+}
+
+SelfAnimal@[] g_self_animals;
+
+void init_self_animals() {
+	if (g_self_animals.length() > 0) return;
+	string[] rows = {"puppy 721", "kitten 216", "bunny 124", "hamster 234", "fox 326", "moon_wolf 706", "lamb 174", "duckling 271", "hedgehog 413", "deer 146",
+		"honey_badger 062", "clover_stag 451", "crab 304", "seal 257", "otter 273", "sea_turtle 461", "manta_ray 645", "pearl_whale 475", "sparrow 627", "pigeon 763",
+		"hummingbird 652", "hawk 063", "flamingo 542", "comet_hawk 605", "goldfish 421", "pig 312", "parrot 532", "horse 670", "unicorn 516", "dragon 053",
+		"penguin 725", "owl 346", "panda 412", "polar_bear 041", "snow_leopard 460", "aurora_reindeer 615", "black_cat 364", "turkey 572", "chick 127", "reindeer 746",
+		"arctic_fox 340", "star_dove 154", "red_panda 142", "koala 471", "cheetah 620", "tiger 034", "lion 057", "golden_tiger 504", "pegasus 650", "griffin 075",
+		"hippocampus 265", "kitsune 352", "sphinx 374", "phoenix 560", "pony 217", "goat 206", "monkey 236", "brown_bear 017", "elephant 713", "rainbow_pony 521",
+		"donkey 734", "cow 172"};
+	for (uint i = 0; i < rows.length(); i++) {
+		string[]@ f = rows[i].split(" ");
+		g_self_animals.insert_last(SelfAnimal(f[0], parse_int(f[1].substr(0, 1)), parse_int(f[1].substr(1, 1)), parse_int(f[1].substr(2, 1))));
+	}
+}
+
+string[] g_self_first = {"Bold|Mighty|Fearless|Strong|Valiant|Daring", "Sweet|Soft|Tender|Velvet|Kind|Honey", "Happy|Bouncy|Jolly|Giggly|Merry|Zippy",
+	"Clever|Bright|Wise|Quick|Silver|Curious", "Quiet|Misty|Moonlit|Still|Dreamy|Peaceful", "Golden|Dazzling|Sparkle|Royal|Shining|Glitter",
+	"Wild|Windy|Swift|Roaming|Breezy|Soaring", "True|Faithful|Steady|Warm|Trusty|Dear"};
+string[] g_self_last = {"Thunder|Storm|Flame|Lightning|Courage|Ember", "Petal|Blossom|Whisper|Feather|Clover|Rose", "Pepper|Bubbles|Skipper|Jingle|Popcorn|Tumble",
+	"Riddle|Spark|Compass|Acorn|Comet|Willow", "River|Moon|Meadow|Snow|Lake|Cloud", "Star|Diamond|Ruby|Sunrise|Crown|Rainbow",
+	"Wind|Trail|Sky|Ocean|Canyon|Arrow", "Heart|Harbor|Oak|Hearth|Guardian|Lantern"};
+
+class SelfResult {
+	int species = 0;
+	string name;
+	string why;
+}
+
+// answers: for each question, which answer was chosen, 0 to 3.
+SelfResult@ find_my_animal(int[]@ answers) {
+	init_self_questions();
+	init_self_animals();
+	int[] traits(TRAIT_COUNT);
+	uint mix = 7;
+	for (uint i = 0; i < answers.length() && i < g_self_questions.length(); i++) {
+		int a = ph_clampi(answers[i], 0, 3);
+		traits[g_self_questions[i].main[a]] += 2;
+		traits[g_self_questions[i].second[a]] += 1;
+		mix = (mix * 31 + uint(a) + 1) % 1000003;
+	}
+	// The best match. When animals are equal, the answers decide which.
+	int best = -1;
+	int[] equal;
+	for (uint i = 0; i < g_self_animals.length(); i++) {
+		int s = g_self_animals[i].score(traits);
+		if (s > best) {
+			best = s;
+			equal.resize(0);
+		}
+		if (s == best) equal.insert_last(int(i));
+	}
+	SelfAnimal@ found = g_self_animals[equal[mix % equal.length()]];
+	SelfResult r;
+	r.species = found.species;
+	r.name = g_self_first[found.a].split("|")[(mix / 5) % 6] + " " + g_self_last[found.b].split("|")[(mix / 37) % 6];
+	r.why = "You are " + g_trait_words[found.a] + " and " + g_trait_words[found.b] + ", and a little " + g_trait_words[found.c] + " too.";
+	return r;
+}
+
+// From now on the player is this animal, by this name. Your animal is free,
+// takes no room from the ten you raise, and never grows too old. Choosing
+// again changes the kind and the name, and keeps every level and ribbon.
+Pet@ become_animal(World@ w, int species, const string&in raw) {
+	string name = clean_name(raw);
+	if (species < 0 || species >= int(g_species.length()) || name.empty()) return null;
+	Pet@ p = w.my_animal();
+	if (@p == null) {
+		@p = w.add_pet(species);
+		p.me = true;
+		p.need_timer = 20.0;
+	} else if (p.species != species) {
+		p.species = species;
+		p.tricks = 0; // each kind of animal has its own tricks
+		int c = p.wearing[WEAR_COSTUME];
+		if (c >= 0 && !g_clothes[c].fits(species)) p.wearing[WEAR_COSTUME] = -1;
+	}
+	p.nickname = name;
+	p.name_asked = true;
+	w.player_name = name;
+	w.companion = p.id;
+	w.task_need = NEED_NONE;
+	w.emit(EV_ADOPT, species, "Hello, " + name + " the " + g_species[species].name + "! That is you in the game now. " + g_species[species].word);
+	return p;
+}

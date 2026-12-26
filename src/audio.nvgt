@@ -5,6 +5,7 @@ string ambience_file(int place) {
 	if (place == PLACE_PARK) return "sounds/amb_park.wav";
 	if (place == PLACE_SALON) return "sounds/amb_salon.wav";
 	if (place == PLACE_MALL) return "sounds/amb_mall.wav";
+	if (place == PLACE_SPA) return "sounds/amb_spa.wav";
 	return "sounds/amb_show.wav";
 }
 
@@ -16,6 +17,7 @@ string task_file(int need) {
 	if (need == NEED_STORY) return "sounds/task_story.wav";
 	if (need == NEED_SICK) return "sounds/task_vet.wav";
 	if (need == NEED_STARS) return "sounds/task_stars.wav";
+	if (need == NEED_THIRSTY) return "sounds/task_drink.wav";
 	return "sounds/task_bowl.wav";
 }
 
@@ -59,6 +61,10 @@ class PawSettings {
 		file_put_contents(path(), "volume=" + volume + "\nambience=" + (ambience ? 1 : 0) + "\ntouch_mode=" + touch_mode + "\navatar_style=" + avatar_style + "\n");
 	}
 }
+
+// The real sound of each treatment.
+string[] g_salon_sounds = {"salon_bath", "salon_brush", "salon_nails", "salon_style", "salon_polish", "salon_scent", "salon_bath"};
+string[] g_spa_sounds = {"spa_massage", "spa_hottub", "spa_mud", "spa_steam", "spa_mask", "spa_towel", "spa_swim", "spa_soak", "spa_bells", "spa_royal"};
 
 class PawAudio {
 	sound ambience;
@@ -167,14 +173,17 @@ class PawAudio {
 			if (e.val == 1) play("sounds/ribbon.wav");
 		} else if (e.type == EV_BUY) play("sounds/buy.wav");
 		else if (e.type == EV_CARE) {
-			play(task_file(e.val), -4.0);
+			play(task_file(e.val), -2.0);
+			pet_voice(w.current());
+		} else if (e.type == EV_SPA) {
+			play("sounds/" + g_spa_sounds[e.val] + ".wav", -2.0);
 			pet_voice(w.current());
 		} else if (e.type == EV_GIFT) play("sounds/gift.wav");
 		else if (e.type == EV_NO_MONEY) play("sounds/no_money.wav");
 		else if (e.type == EV_TASK_DONE || e.type == EV_LEVEL) play("sounds/coins.wav", -4.0);
 		else if (e.type == EV_GROW) play("sounds/grow_up.wav");
 		else if (e.type == EV_DRESS) {
-			play("sounds/avatar.wav");
+			play("sounds/clothes.wav", -2.0);
 			pet_voice(w.current());
 		} else play("sounds/info.wav", -6.0);
 	}
@@ -184,7 +193,7 @@ class PawAudio {
 		if (e.type >= EV_SHOWLEVEL) {
 			star_sound(w, e);
 			// The first news interrupts; levels, goals and achievements wait their turn.
-			say(e.text, e.type == EV_TREAT || e.type == EV_SCORE || e.type == EV_ADOPT);
+			say(e.text, e.type == EV_TREAT || e.type == EV_SCORE || e.type == EV_ADOPT || e.type == EV_SPA);
 		} else if (e.type == EV_NEED) {
 			pet_voice(w.current());
 			play("sounds/need_chime.wav", -6.0);
@@ -244,23 +253,28 @@ class PawAudio {
 			play(task_file(e.val), -4.0);
 			say(e.text, true);
 		} else if (e.type == EV_DRESS) {
-			play("sounds/avatar.wav");
+			play("sounds/clothes.wav", -2.0);
 			if (e.val == 1) pet_voice(w.current());
 			say(e.text, true);
 		} else if (e.type == EV_TOGETHER) {
-			if (e.val == 1 || e.val == 3) play("sounds/task_play.wav", -4.0);
-			else if (e.val == 6) play("sounds/avatar.wav");
+			if (e.val == 0) play("sounds/cuddle.wav", -2.0);
+			else if (e.val == 1) play("sounds/fetch.wav", -2.0);
+			else if (e.val == 3) play("sounds/dance.wav", -4.0);
+			else if (e.val == 4) play("sounds/hop.wav", -4.0);
+			else if (e.val == 5) play("sounds/clap.wav", -2.0);
+			else if (e.val == 6) play("sounds/photo.wav", -2.0);
 			pet_voice(w.current());
 			say(e.text, true);
 		} else if (e.type == EV_TRICK) {
 			pet_voice(w.current());
-			play("sounds/grow_up.wav");
+			play("sounds/grow_up.wav", -4.0);
+			play("sounds/clap.wav", -2.0);
 			say(e.text, true);
 		} else if (e.type == EV_GAME) {
 			play((e.val > 0) ? "sounds/coins.wav" : "sounds/info.wav", -2.0);
 			say(e.text, true);
 		} else if (e.type == EV_SALON) {
-			play("sounds/salon.wav");
+			play("sounds/" + g_salon_sounds[e.val] + ".wav", -2.0);
 			pet_voice(w.current());
 			say(e.text, true);
 		} else if (e.type == EV_STROLLER) {

@@ -1,4 +1,4 @@
-Animal Showz v1.0.0
+Animal Showz v1.1.0
 Show off every kind of animal: an accessible animal show game
 for Windows (NVDA), Linux and Sona (Linda), and Android (TalkBack)
 Made with NVGT (NonVisual Gaming Toolkit)
@@ -19,6 +19,14 @@ Training games, races and shows climb levels. The higher the level, the harder
 the games, in 20 steps. Each level makes your animal smarter, wiser and
 happier. Every 10 levels there is a new ribbon, and every 200 levels a bigger
 show: from the Neighborhood Show to the Legends Show.
+
+WHAT ANIMAL ARE YOU?
+--------------------
+Eleven friendly questions find the animal that is most like you, and your animal
+name. Then that is you in the game, by that name. You can be in shows, races and
+games yourself, dress up and win ribbons. Your own animal takes no room, so you
+can still raise 10 others, and it never grows too old. Play again any time to
+become another animal: you keep your levels and ribbons. It is only for fun.
 
 GAMES
 -----
@@ -44,7 +52,12 @@ CARE, CLOTHES AND TREATS
   kind of animal.
 - Beauty Salon, five tricks for every kind of animal, ten levels of beauty and
   eight levels of happiness.
-- Five daily goals, 100 achievements and a daily gift.
+- Pet Spa: ten warm, slow treatments, like a stone massage, a hot tub, a mud
+  bath, a steam room and a Royal Spa Day.
+- Every activity has its own sound: eating, drinking, baths, brushing, nail
+  clipping, the blow-dryer, the spa, page turning, a heartbeat, purring and
+  more. Many are real recordings. Hear them all in Learn the sounds.
+- Five daily goals, 105 achievements and a daily gift.
 
 TEN ANIMALS, GROWING UP, AND OLD AGE
 ------------------------------------
@@ -56,6 +69,25 @@ TEN ANIMALS, GROWING UP, AND OLD AGE
   never gets older while you are away. The game says when the last one starts.
 - After that it passes away peacefully of old age, and you may adopt a new
   one. The memory book under My Animals keeps every animal you loved.
+
+SIGN IN AND SAVE PROGRESS
+-------------------------
+Choose "Sign in and save progress" on the title menu or in the game menu.
+- Up to 20 players on one device. Each has a name and a game of their own.
+- The game you already have is kept. When you make your player, the game asks
+  if it is yours.
+- A password is up to you. Letters and numbers are chosen from a list, so it
+  works with a screen reader, a mouse or a phone. The password itself is never
+  written down, only a scrambled number made from it. Nobody can send you a
+  forgotten password. A grown-up can take it away: open players.txt in the
+  game's save folder, and on the player's line erase everything after the name.
+- A password keeps others from opening your game by mistake. It does not lock
+  the files on the disk.
+- The game saves by itself, and "Save my progress now" saves at once.
+- Stay signed in, or sign in each time. You can also play as a guest.
+- Backup code: copies your whole game as one long line. Paste it into an e-mail
+  to yourself, and use it on another device or to get your game back.
+Everything stays on your device. It is not an account on the internet.
 
 CONTROLS
 --------
@@ -84,5 +116,5 @@ LICENSE
 -------
 GNU Affero General Public License, version 3 or later. See LICENSE.
 Animal Showz is made from the Pet Show Star part of Paw Haven, by the same
-people. The animals' sounds and photos are real recordings and photos, shared
+people. The animals' sounds and photos, and many other sounds, are real recordings and photos, shared
 freely by the people named in CREDITS.txt.

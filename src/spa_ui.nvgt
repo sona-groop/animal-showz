@@ -1,0 +1,25 @@
+void spa_screen() {
+	World@ w = g_world;
+	Pet@ p = w.current();
+	if (@p == null || p.is_egg()) {
+		say("Choose an animal first, under My Animals.", true);
+		return;
+	}
+	int keep = 0;
+	bool first = true;
+	while (true) {
+		menu@ m = make_menu("Pet Spa. Take a deep breath, and choose a treatment for " + p.name() + ". You have " + w.money + " coins." + nav_hint());
+		if (!first) m.automatic_intro = false;
+		first = false;
+		for (int i = 0; i < SPA_COUNT; i++) m.add_item(g_spa_names[i] + ", " + g_spa_prices[i] + " coins. " + g_spa_about[i], "" + i);
+		m.add_item("Go back", "back");
+		m.focus_first_item = false;
+		m.set_focused_item(keep, false);
+		string id = run_menu(m);
+		if (id.empty() || id == "back") return;
+		keep = m.get_item_index(id);
+		spa_service(w, parse_int(id));
+		tick_game();
+		w.save();
+	}
+}

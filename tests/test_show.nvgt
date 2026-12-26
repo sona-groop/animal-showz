@@ -2,6 +2,8 @@
 // Run: nvgt tests/test_show.nvgt
 
 #include "../src/world.nvgt"
+#include "../src/spa.nvgt"
+#include "../src/my_animal.nvgt"
 
 int g_passed = 0;
 int g_failed = 0;
@@ -288,7 +290,7 @@ void test_goals_and_achievements() {
 	check(w.goals_done() == GOALS_A_DAY, "The same day keeps its goals");
 	w.start_goals(20001);
 	check(w.goals_done() == 0, "A new day has new goals");
-	check(g_achievements.length() == 100, "100 achievements: " + g_achievements.length());
+	check(g_achievements.length() == 105, "105 achievements: " + g_achievements.length());
 	for (uint i = 0; i < g_achievements.length(); i++) for (uint k = 0; k < i; k++) if (g_achievements[i].id == g_achievements[k].id) check(false, "Achievement ids are different");
 	World w2;
 	Pet@ q = star(w2);
@@ -449,6 +451,110 @@ void test_old_age() {
 	check(@adopt_pet(w, 4) != null && w.pets.length() == 10, "You may get a new one");
 }
 
+void test_spa() {
+	World w;
+	Pet@ p = star(w, "horse");
+	w.set_name(p.id, "Star");
+	w.take_events();
+	check(g_spa_names.length() == uint(SPA_COUNT) && g_spa_prices.length() == uint(SPA_COUNT) && g_spa_about.length() == uint(SPA_COUNT) && g_spa_text.length() == uint(SPA_COUNT), "Ten treatments, each with words and a price");
+	p.energy = 0;
+	p.show_wait = 50.0;
+	int money = w.money;
+	int happy = p.happy;
+	int xp = p.level * 100 + p.xp;
+	check(spa_service(w, 0) && w.money == money - 60, "A massage costs 60 coins");
+	check(p.energy == PLAY_ENERGY && p.show_wait == 0.0 && p.happy == happy + 1 && p.groomed, "It rests an animal and makes it happier");
+	check(p.level * 100 + p.xp > xp, "It helps an animal grow");
+	check(all_text(w).find("Star sighs") >= 0, "The words use the animal's name");
+	xp = p.level * 100 + p.xp;
+	for (int i = 0; i < SPA_COUNT; i++) {
+		check(spa_service(w, i), "Treatment " + i);
+		check(all_text(w).find("NAME") < 0, "The name is filled in, " + i);
+	}
+	check(p.level * 100 + p.xp == xp, "It helps growing only once between games");
+	check(w.tallies[TA_SPA] == SPA_COUNT + 1, "Every treatment is counted");
+	World b;
+	check(b.deserialize(w.serialize()) && b.current().cared == p.cared && b.tallies[TA_SPA] == SPA_COUNT + 1, "The spa is saved");
+	play_games(w, 1);
+	xp = p.level * 100 + p.xp;
+	spa_service(w, SPA_ROYAL);
+	check(p.level * 100 + p.xp > xp, "After a game it helps again");
+	w.money = 10;
+	check(!spa_service(w, 0) && w.money == 10 && !spa_service(w, -1) && !spa_service(w, SPA_COUNT), "Not without coins, and only real treatments");
+}
+
+void test_my_animal() {
+	init_self_questions();
+	init_self_animals();
+	check(g_self_questions.length() == 11, "11 questions");
+	for (uint i = 0; i < g_self_questions.length(); i++) {
+		SelfQuestion@ q = g_self_questions[i];
+		check(q.answers.length() == 4 && q.main.length() == 4 && q.second.length() == 4, "Four answers, question " + i);
+		for (uint a = 0; a < 4; a++) check(q.main[a] != q.second[a] && q.main[a] < TRAIT_COUNT && q.second[a] < TRAIT_COUNT, "Two traits, " + i + " " + a);
+	}
+	check(g_self_animals.length() == g_species.length(), "Every kind of animal can be you: " + g_self_animals.length());
+	for (uint i = 0; i < g_self_animals.length(); i++) {
+		SelfAnimal@ s = g_self_animals[i];
+		check(s.species >= 0 && s.a != s.b && s.b != s.c && s.a != s.c, "Three traits, " + i);
+		for (uint k = 0; k < i; k++) {
+			SelfAnimal@ o = g_self_animals[k];
+			check(o.species != s.species, "Each animal once, " + i);
+			check(o.a != s.a || o.b != s.b || o.c != s.c, g_species[o.species].name + " and " + g_species[s.species].name + " are not the same");
+		}
+	}
+	int[] seen(g_species.length());
+	for (int t = 0; t < 40000; t++) {
+		int[] answers;
+		for (int i = 0; i < 11; i++) answers.insert_last(random(0, 3));
+		SelfResult@ r = find_my_animal(answers);
+		seen[r.species]++;
+		if (t < 400) {
+			SelfResult@ again = find_my_animal(answers);
+			check(again.species == r.species && again.name == r.name, "The same answers give the same animal and name");
+			check(clean_name(r.name) == r.name && r.name.find(" ") > 0, "A good name: " + r.name);
+		}
+	}
+	int most = 0;
+	for (uint i = 0; i < seen.length(); i++) {
+		check(seen[i] > 0, "Somebody can be a " + g_species[i].name);
+		if (seen[i] > most) most = seen[i];
+	}
+	check(most < 4000, "No animal comes up too often: " + most + " of 40,000");
+
+	// Being an animal in the game.
+	World w;
+	w.new_game();
+	Pet@ me = become_animal(w, species_by_sound("lion"), "Golden Heart");
+	check(@me != null && w.player_name == "Golden Heart" && me.name() == "Golden Heart" && @w.current() == @me, "You are Golden Heart the Lion");
+	check(w.money == START_COINS && w.raised() == 0, "Being you is free and takes no room");
+	Pet@ first = adopt_pet(w, 3);
+	check(@first != null && w.money == START_COINS, "The first animal you raise is still free");
+	w.money = 1000000;
+	for (int i = 1; i < 10; i++) check(@adopt_pet(w, i) != null, "Raising animal " + (i + 1));
+	check(!w.has_room() && @adopt_pet(w, 20) == null && w.pets.length() == 11 && w.raised() == 10, "Ten others, and you");
+	// You never grow too old.
+	w.choose_companion(me.id);
+	me.set_level(MAX_LEVEL);
+	play_games(w, 600);
+	check(me.golden == 0 && golden_year(me) == 0 && !life_is_over(me) && w.pass_away(me.id).empty(), "You never grow too old");
+	check(w.status().find("Golden year") < 0, "Nothing about old age for you");
+	World b;
+	check(b.deserialize(w.serialize()) && @b.my_animal() != null && b.my_animal().id == me.id && b.raised() == 10 && b.player_name == "Golden Heart", "It is saved");
+	check(b.serialize() == w.serialize(), "Saving again gives the same save");
+	// Another animal later: levels and ribbons stay.
+	int level = me.show_level;
+	int ribbons = total_ribbons(me);
+	for (uint i = 0; i < g_clothes.length(); i++) if (g_clothes[i].name == "Royal King Robe") me.wearing[WEAR_COSTUME] = int(i);
+	check(@become_animal(w, species_by_sound("owl"), "Wise River") == @me, "Playing again");
+	check(w.pets.length() == 11 && me.species == species_by_sound("owl") && me.show_level == level && total_ribbons(me) == ribbons && w.player_name == "Wise River", "You keep your levels and ribbons");
+	check(me.wearing[WEAR_COSTUME] == -1, "A lion's robe does not fit an owl");
+	w.set_name(me.id, "Moon");
+	check(w.player_name == "Moon", "Your new name is your name");
+	check(@become_animal(w, 5, "!!") == null && @become_animal(w, 999, "A") == null, "Only real animals and names");
+	// A game from before has nobody yet.
+	check(b.deserialize("version=5\nmoney=5\ncompanion=1\nnext_id=2\nplayer_name=Josh\npet=1,46,1,5,0,2,20,Leo,2,3,1,-1;-1;-1;-1;-1;-1,60,-1,-1,-1,0,0\n") && @b.my_animal() == null && b.raised() == 1, "Older saves load");
+}
+
 // Can an animal reach show level 2,000 in one life, playing well but not perfectly?
 void test_one_life_is_enough() {
 	World w;
@@ -492,6 +598,8 @@ void main() {
 	test_start(); took("Start");
 	test_care(); took("Care");
 	test_ten_animals(); took("Ten animals");
+	test_spa(); took("Spa");
+	test_my_animal(); took("What Animal Are You");
 	test_old_age(); took("Old age");
 	test_one_life_is_enough(); took("One life");
 	test_files(); took("Files");

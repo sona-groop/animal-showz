@@ -79,7 +79,7 @@ int brain_memory(const string&in opp, const string&in opp_sound, string &out det
 			m.matched[pick[0]] = true;
 			m.matched[pick[1]] = true;
 			m.you++;
-			game_sound("buy");
+			game_sound("correct");
 			fb = "A pair of " + m.cards[pick[0]] + "s! You have " + m.you + ". Go again. ";
 			continue;
 		}
@@ -121,8 +121,8 @@ int brain_scramble(const string&in opp, const string&in opp_sound, string &out d
 		int pick = game_ask(fb + "Word " + (n + 1) + " of 5. The letters are " + spell_out(scramble_word(word)) + ". What is the word?", c);
 		if (pick < 0) return -2;
 		bool they = random(1, 100) <= 55;
-		if (pick == right) { you++; game_sound("buy"); }
-		else game_sound("info");
+		if (pick == right) { you++; game_sound("correct"); }
+		else game_sound("wrong");
 		if (they) { them++; brain_voice(opp_sound); }
 		fb = (pick == right ? "Yes, " + word + "! " : "Not quite, it was " + word + ". ") + (they ? opp + " got it too. " : opp + " missed that one. ")
 			+ "Score: you " + you + ", " + opp + " " + them + ". ";
@@ -211,7 +211,7 @@ int brain_sounds(const string&in opp, const string&in opp_sound, string &out det
 		if (!ok) break;
 		you = seq.length();
 		if (you >= 10) { fb = "Amazing! All 10 rounds! "; break; }
-		game_sound("buy");
+		game_sound("correct");
 		fb = "Right! ";
 		seq.insert_last(random(0, 3));
 	}
@@ -256,8 +256,8 @@ int brain_quiz(bool riddles, const string&in opp, const string&in opp_sound, str
 		int pick = game_ask(fb + "Question " + (n + 1) + " of 6. " + q, c);
 		if (pick < 0) return -2;
 		bool they = random(1, 100) <= 60;
-		if (pick == right) { you++; game_sound("buy"); }
-		else game_sound("info");
+		if (pick == right) { you++; game_sound("correct"); }
+		else game_sound("wrong");
 		if (they) them++;
 		fb = (pick == right ? "Yes, " + answer + "! " : "Not quite: " + answer + ". ") + (they ? opp + " got it too. " : opp + " guessed wrong. ")
 			+ "Score: you " + you + ", " + opp + " " + them + ". ";
@@ -284,7 +284,7 @@ int brain_number(const string&in opp, const string&in opp_sound, string &out det
 		if (c < 0) return -2;
 		int g = lo + c;
 		if (g == secret) {
-			game_sound("buy");
+			game_sound("correct");
 			say("Yes! It was " + secret + ". You win!", true);
 			detail = "You guessed " + secret + ".";
 			return 1;

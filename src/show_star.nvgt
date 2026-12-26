@@ -256,7 +256,8 @@ const int TA_GOALS = 17;
 const int TA_TRICKS = 18;
 const int TA_PETS = 19;
 const int TA_TOP_LEVEL = 20; // the highest show level any of your pets has reached
-const int TA_COUNT = 21;
+const int TA_SPA = 21;
+const int TA_COUNT = 22;
 
 // ---- Daily goals ----
 
@@ -288,6 +289,7 @@ void init_goals() {
 	g_goal_types.insert_last(GoalType(TA_SALON, 1, "Visit the Beauty Salon"));
 	g_goal_types.insert_last(GoalType(TA_RIBBONS, 2, "Win 2 ribbons"));
 	g_goal_types.insert_last(GoalType(TA_PLAYDATES, 1, "Play with another pet"));
+	g_goal_types.insert_last(GoalType(TA_SPA, 1, "Relax at the Pet Spa"));
 }
 
 // Which goals a day has: the same for everyone, different from day to day.
@@ -346,6 +348,7 @@ void init_achievements() {
 	add_achievements(TA_WALKS, "Walker", "Walks taken: NUM", few);
 	add_achievements(TA_PLAYDATES, "Good Friend", "Playdates with other pets: NUM", few);
 	add_achievements(TA_SALON, "Stylist", "Beauty Salon visits: NUM", few);
+	add_achievements(TA_SPA, "Spa Star", "Pet Spa treatments: NUM", few);
 	add_achievements(TA_DRESS, "Fashion Star", "Times you dressed up a pet: NUM", few);
 	add_achievements(TA_CLOTHES, "Shopper", "Clothes bought: NUM", few);
 	add_achievements(TA_TRICKS, "Trick Teacher", "Tricks taught: NUM", few);
@@ -417,7 +420,7 @@ int adopt_price(int species) {
 Pet@ adopt_pet(World@ w, int species) {
 	if (species < 0 || species >= int(g_species.length())) return null;
 	Species@ s = g_species[species];
-	int price = (w.pets.length() == 0) ? 0 : adopt_price(species); // your first animal is free
+	int price = (w.raised() == 0) ? 0 : adopt_price(species); // your first animal is free
 	if (!w.has_room()) {
 		w.emit(EV_INFO, 0, w.full_words());
 		return null;

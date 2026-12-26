@@ -1,0 +1,43 @@
+// The screens of What Animal Are You? Returns true when the player has become
+// an animal. It works before the game starts too, so the world is passed in.
+bool my_animal_screen(World@ w) {
+	init_self_questions();
+	int[] answers;
+	int n = g_self_questions.length();
+	while (int(answers.length()) < n) {
+		int at = answers.length();
+		SelfQuestion@ q = g_self_questions[at];
+		menu@ m = make_menu((at == 0 ? "What Animal Are You? " + n + " questions, with no wrong answers. " : "") + "Question " + (at + 1) + ". " + q.text + (at == 0 ? nav_hint() : ""));
+		for (uint i = 0; i < q.answers.length(); i++) m.add_item(q.answers[i], "" + i);
+		m.add_item("Hear the question again", "again");
+		if (at > 0) m.add_item("Go back one question", "undo");
+		m.add_item("Stop the game", "stop");
+		string id = run_question(m);
+		if (id.empty() || id == "stop") return false;
+		if (id == "undo") answers.remove_last();
+		else if (id != "again") answers.insert_last(parse_int(id));
+	}
+	SelfResult@ r = find_my_animal(answers);
+	Species@ s = g_species[r.species];
+	play_sound_now("sounds/cheer.wav", -6.0);
+	play_sound_now(s.sound_file(), -2.0);
+	string[] names = {"Yes! I am " + r.name + " the " + s.name, "I am the " + s.name + ", but I want to spell my own animal name", "Play again, for another animal", "Not now. Change nothing"};
+	string[] ids = {"yes", "spell", "again", "back"};
+	while (true) {
+		string id = star_page("You are... the " + s.name + "! " + s.word + " " + r.why + " " + s.about + " Your animal name is " + r.name + ".", names, ids);
+		if (id == "again") return my_animal_screen(w);
+		if (id.empty() || id == "back") return false;
+		string name = r.name;
+		if (id == "spell") {
+			name = spell_name_screen("character");
+			if (name.empty()) continue;
+		}
+		if (@become_animal(w, r.species, name) == null) return false;
+		w.save();
+		string[] n2 = {"Go on"};
+		string[] i2 = {"back"};
+		star_page(star_news(w) + " You can be in shows, races and games yourself, dress up, and win ribbons. You never grow too old. And you can raise up to " + MAX_PETS + " other animals.", n2, i2);
+		return true;
+	}
+	return false;
+}
