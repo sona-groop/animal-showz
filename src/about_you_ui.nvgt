@@ -1,0 +1,48 @@
+// The screens of Your Nature Name and Your Animal Spirit.
+
+const string NATURE_NOTE = "This is a name from nature, made up for fun. It is not a Native American name. Those are special, and are given to people by their own families and nations.";
+
+void nature_name_screen(World@ w) {
+	init_nature_questions();
+	string now = w.nature_name.empty() ? "" : " Your nature name now is " + w.nature_name + ".";
+	int[] answers;
+	if (!ask_questions(g_nature_questions, "Your Nature Name." + now + " " + g_nature_questions.length() + " questions, with no wrong answers. " + NATURE_NOTE, answers)) return;
+	NatureResult@ r = find_nature_name(answers);
+	play_sound_now("sounds/spa_bells.wav", -6.0);
+	w.nature_name = r.name;
+	w.save();
+	string[] names = {"Use " + r.name + " as my name in the game", "Keep the name I play by" + (w.player_name.empty() ? "" : ", " + w.player_name), "Play again, for another name"};
+	string[] ids = {"use", "back", "again"};
+	string id = star_page("Your nature name is " + r.name + ". " + r.why, names, ids);
+	if (id == "again") nature_name_screen(w);
+	else if (id == "use" && use_player_name(w, r.name)) {
+		w.save();
+		say("Hello, " + r.name + "!", true);
+	}
+}
+
+string spirit_words(World@ w) {
+	return w.spirit_name() + " says: " + spirit_message(w.spirit_gift, today_number());
+}
+
+void spirit_screen(World@ w) {
+	if (w.spirit >= 0) {
+		play_sound_now(g_species[w.spirit].sound_file(), -2.0);
+		string[] names = {"Go back", "Take the test again"};
+		string[] ids = {"back", "again"};
+		if (star_page("Your animal spirit is the " + g_species[w.spirit].name + ". It brings you " + g_spirit_gifts[w.spirit_gift] + ". Its words for today. " + spirit_words(w), names, ids) != "again") return;
+	}
+	init_spirit_questions();
+	int[] answers;
+	if (!ask_questions(g_spirit_questions, "Your Animal Spirit. " + g_spirit_questions.length() + " questions find the animal that cheers you on. It is just for fun.", answers)) return;
+	SpiritResult@ r = find_spirit(answers);
+	w.spirit = r.species;
+	w.spirit_gift = r.gift;
+	w.save();
+	Species@ s = g_species[r.species];
+	play_sound_now("sounds/spa_bells.wav", -8.0);
+	play_sound_now(s.sound_file(), -2.0);
+	string[] names = {"Thank you, " + s.name};
+	string[] ids = {"back"};
+	star_page("Your animal spirit is the " + s.name + "! " + s.word + " It brings you " + g_spirit_gifts[r.gift] + ". " + s.about + " " + spirit_words(w) + " Come back any day to hear new words.", names, ids);
+}

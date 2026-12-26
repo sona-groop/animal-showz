@@ -1,4 +1,4 @@
-Animal Showz v1.1.0
+Animal Showz v1.2.0
 Show off every kind of animal: an accessible animal show game
 for Windows (NVDA), Linux and Sona (Linda), and Android (TalkBack)
 Made with NVGT (NonVisual Gaming Toolkit)
@@ -27,6 +27,15 @@ name. Then that is you in the game, by that name. You can be in shows, races and
 games yourself, dress up and win ribbons. Your own animal takes no room, so you
 can still raise 10 others, and it never grows too old. Play again any time to
 become another animal: you keep your levels and ribbons. It is only for fun.
+
+YOUR NATURE NAME, AND YOUR ANIMAL SPIRIT
+----------------------------------------
+- Your Nature Name: eight questions find a name for you from rivers, stars, wind
+  and trees, and what it means. You can use it as your name in the game. It is
+  made up for fun. It is not a Native American name: those are given to people
+  by their own families and nations.
+- Your Animal Spirit: eight questions find the animal that cheers you on, and
+  what it brings you. It has new words for you every day.
 
 GAMES
 -----

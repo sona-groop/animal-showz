@@ -1,13 +1,10 @@
-// The screens of What Animal Are You? Returns true when the player has become
-// an animal. It works before the game starts too, so the world is passed in.
-bool my_animal_screen(World@ w) {
-	init_self_questions();
-	int[] answers;
-	int n = g_self_questions.length();
+// Asks every question of a test. False if the player stops.
+bool ask_questions(SelfQuestion@[]@ list, const string&in hello, int[]@ answers) {
+	int n = list.length();
 	while (int(answers.length()) < n) {
 		int at = answers.length();
-		SelfQuestion@ q = g_self_questions[at];
-		menu@ m = make_menu((at == 0 ? "What Animal Are You? " + n + " questions, with no wrong answers. " : "") + "Question " + (at + 1) + ". " + q.text + (at == 0 ? nav_hint() : ""));
+		SelfQuestion@ q = list[at];
+		menu@ m = make_menu((at == 0 ? hello + " " : "") + "Question " + (at + 1) + ". " + q.text + (at == 0 ? nav_hint() : ""));
 		for (uint i = 0; i < q.answers.length(); i++) m.add_item(q.answers[i], "" + i);
 		m.add_item("Hear the question again", "again");
 		if (at > 0) m.add_item("Go back one question", "undo");
@@ -17,6 +14,15 @@ bool my_animal_screen(World@ w) {
 		if (id == "undo") answers.remove_last();
 		else if (id != "again") answers.insert_last(parse_int(id));
 	}
+	return true;
+}
+
+// The screens of What Animal Are You? Returns true when the player has become
+// an animal. It works before the game starts too, so the world is passed in.
+bool my_animal_screen(World@ w) {
+	init_self_questions();
+	int[] answers;
+	if (!ask_questions(g_self_questions, "What Animal Are You? " + g_self_questions.length() + " questions, with no wrong answers.", answers)) return false;
 	SelfResult@ r = find_my_animal(answers);
 	Species@ s = g_species[r.species];
 	play_sound_now("sounds/cheer.wav", -6.0);

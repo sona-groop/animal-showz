@@ -1205,6 +1205,9 @@ class World {
 	int game_coins = 0;     // coins won at the Game Arcade, all together
 	// Paw Haven 1.2.0
 	string player_name = "";  // the name you play by
+	string nature_name = "";  // from Your Nature Name
+	int spirit = -1;          // your animal spirit: a species, or -1
+	int spirit_gift = 0;      // what it brings you
 	int stroller = -1;        // the stroller you push (an item), or -1
 	bool riding = false;      // your pet is riding in the stroller
 	float hunt_wait = 0.0;    // seconds until the next egg hunt
@@ -1338,6 +1341,9 @@ class World {
 		trivia_best = 0;
 		game_coins = 0;
 		player_name = "";
+		nature_name = "";
+		spirit = -1;
+		spirit_gift = 0;
 		stroller = -1;
 		riding = false;
 		hunt_wait = 0.0;
@@ -1382,6 +1388,10 @@ class World {
 
 	bool has_room() {
 		return raised() < MAX_PETS;
+	}
+
+	string spirit_name() {
+		return spirit < 0 ? "" : "The " + g_species[spirit].name;
 	}
 
 	// The player's own animal, or null before What Animal Are You?
@@ -2173,6 +2183,8 @@ class World {
 		// Show life comes after the pets, so each line finds its pet.
 		for (uint i = 0; i < pets.length(); i++) if (!pets[i].is_egg()) s += save_show(pets[i]);
 		for (uint i = 0; i < pets.length(); i++) if (pets[i].golden > 0 || pets[i].cared > 0) s += "golden=" + pets[i].id + "," + pets[i].golden + "," + pets[i].cared + "\n";
+		if (!nature_name.empty()) s += "nature_name=" + clean_name(nature_name) + "\n";
+		if (spirit >= 0) s += "spirit=" + spirit + "," + spirit_gift + "\n";
 		if (@my_animal() != null) s += "me=" + my_animal().id + "\n";
 		for (uint i = 0; i < memories.length(); i++) {
 			Memory@ m = memories[i];
@@ -2202,6 +2214,9 @@ class World {
 		friends.resize(0);
 		reset_show_star();
 		player_name = "";
+		nature_name = "";
+		spirit = -1;
+		spirit_gift = 0;
 		stroller = -1;
 		riding = false;
 		int version = 0;
@@ -2234,6 +2249,15 @@ class World {
 			else if (k == "steps_walked") steps_walked = parse_int(v);
 			else if (k == "shells") shells = parse_int(v);
 			else if (k == "petshow") load_show(this, v);
+			else if (k == "nature_name") nature_name = clean_name(v);
+			else if (k == "spirit") {
+				string[]@ f = v.split(",");
+				int s = parse_int(f[0]);
+				if (f.length() >= 2 && s >= 0 && s < int(g_species.length())) {
+					spirit = s;
+					spirit_gift = ph_clampi(parse_int(f[1]), 0, 7);
+				}
+			}
 			else if (k == "me") {
 				Pet@ p = find_pet(parse_int(v));
 				if (@p != null && !p.is_egg() && @my_animal() == null) p.me = true;

@@ -4,6 +4,7 @@
 #include "../src/world.nvgt"
 #include "../src/spa.nvgt"
 #include "../src/my_animal.nvgt"
+#include "../src/about_you.nvgt"
 
 int g_passed = 0;
 int g_failed = 0;
@@ -555,6 +556,64 @@ void test_my_animal() {
 	check(b.deserialize("version=5\nmoney=5\ncompanion=1\nnext_id=2\nplayer_name=Josh\npet=1,46,1,5,0,2,20,Leo,2,3,1,-1;-1;-1;-1;-1;-1,60,-1,-1,-1,0,0\n") && @b.my_animal() == null && b.raised() == 1, "Older saves load");
 }
 
+void check_questions(SelfQuestion@[]@ list, const string&in what) {
+	check(list.length() == 8, what + ": 8 questions");
+	int[] a(8);
+	int[] b(8);
+	for (uint i = 0; i < list.length(); i++) {
+		check(list[i].answers.length() == 4 && list[i].main.length() == 4, what + ": four answers, " + i);
+		for (uint k = 0; k < list[i].main.length(); k++) {
+			a[list[i].main[k]]++;
+			b[list[i].second[k]]++;
+		}
+	}
+	for (int i = 0; i < 8; i++) check(a[i] == 4 && b[i] == 4, what + ": every result has the same chance, " + i + ": " + a[i] + " and " + b[i]);
+}
+
+void test_about_you() {
+	init_nature_questions();
+	init_spirit_questions();
+	check_questions(g_nature_questions, "Nature name");
+	check_questions(g_spirit_questions, "Animal spirit");
+	string[] names;
+	int[] seen(g_species.length());
+	for (int t = 0; t < 6000; t++) {
+		int[] answers;
+		for (int i = 0; i < 8; i++) answers.insert_last(random(0, 3));
+		NatureResult@ r = find_nature_name(answers);
+		if (names.find(r.name) < 0) {
+			names.insert_last(r.name);
+			check(clean_name(r.name) == r.name && r.name.find(" ") > 0 && !r.why.empty(), "A good nature name: " + r.name);
+		}
+		SpiritResult@ s = find_spirit(answers);
+		check(s.species >= 0, "A real animal");
+		seen[s.species]++;
+		if (t < 200) check(find_nature_name(answers).name == r.name && find_spirit(answers).species == s.species, "The same answers, the same result");
+	}
+	check(names.length() > 500, "Many different nature names: " + names.length());
+	int kinds = 0;
+	for (uint i = 0; i < seen.length(); i++) if (seen[i] > 0) kinds++;
+	check(kinds == 32, "All 32 animal spirits can come: " + kinds);
+	for (int g = 0; g < 8; g++) {
+		string[]@ l = g_spirit_animals[g].split("|");
+		check(l.length() == 4 && g_spirit_words[g].split("|").length() == 4, "Four animals and four messages, " + g);
+		for (uint i = 0; i < l.length(); i++) check(species_by_sound(l[i]) >= 0, "A real animal: " + l[i]);
+		check(spirit_message(g, 5) == spirit_message(g, 5) && spirit_message(g, 5) != spirit_message(g, 6), "New words each day");
+	}
+	World w;
+	w.new_game();
+	check(w.spirit == -1 && w.nature_name.empty(), "A new game has neither yet");
+	Pet@ me = become_animal(w, 3, "Leo");
+	w.spirit = species_by_sound("owl");
+	w.spirit_gift = 3;
+	w.nature_name = "Silver River";
+	check(w.player_name == "Leo" && me.species == 3, "They do not change who you are");
+	World b;
+	check(b.deserialize(w.serialize()) && b.spirit == w.spirit && b.spirit_gift == 3 && b.nature_name == "Silver River" && b.serialize() == w.serialize(), "Both are saved");
+	check(use_player_name(w, "Silver River") && w.player_name == "Silver River" && me.name() == "Silver River" && !use_player_name(w, "!!"), "You can use your nature name");
+	check(b.deserialize("version=5\nmoney=5\nspirit=999,3\n") && b.spirit == -1 && b.nature_name.empty(), "A wrong or older save is fine");
+}
+
 // Can an animal reach show level 2,000 in one life, playing well but not perfectly?
 void test_one_life_is_enough() {
 	World w;
@@ -600,6 +659,7 @@ void main() {
 	test_ten_animals(); took("Ten animals");
 	test_spa(); took("Spa");
 	test_my_animal(); took("What Animal Are You");
+	test_about_you(); took("Nature name and animal spirit");
 	test_old_age(); took("Old age");
 	test_one_life_is_enough(); took("One life");
 	test_files(); took("Files");

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Plays Animal Showz in a private test setup: its own runtime folder, home,
-# D-Bus session, hidden display (Xvfb :92 to :96), silent sound server and a
+# D-Bus session, hidden display (Xvfb :92 to :97), silent sound server and a
 # stand-in for Linda. Nothing reaches your screen, speakers or the screen
 # reader you are using. Pictures go to tests/shots.
 # PART=1 is a new game, PART=2 the show and games, PART=3 shopping, the salon
 # and lists, PART=4 ten animals and a goodbye, PART=5 What Animal Are You, the
-# Pet Spa and signing in. They can run side by side.
+# Pet Spa and signing in, PART=6 Your Nature Name and Your Animal Spirit. They can run side by side.
 # Run: nix-shell -p 'python3.withPackages(p:[p.pygobject3])' dbus xvfb pulseaudio xdotool imagemagick --run tests/linux_check.sh
 # It tests result/bin/animal-showz, so run nix-build first.
 set -u
@@ -72,7 +72,7 @@ leo() { # a saved game with Leo the Lion at this level
     echo "pet=1,46,1,5,0,2,20,Leo,2,3,1,-1;-1;-1;-1;-1;-1,$1,-1,-1,-1,0,0"; } > "$SAVE/save.txt"
 }
 P=${PART:-1}
-case $P in 2|3) leo 5;; 4) leo 60; for i in 2 3 4 5 6 7 8 9 10; do echo "pet=$i,$i,1,0,0,0,0,~,0,0,1,-1;-1;-1;-1;-1;-1,5,-1,-1,-1,0,0"; done >> "$SAVE/save.txt"; echo "golden=1,499,0" >> "$SAVE/save.txt";; esac
+case $P in 2|3|6) leo 5;; 4) leo 60; for i in 2 3 4 5 6 7 8 9 10; do echo "pet=$i,$i,1,0,0,0,0,~,0,0,1,-1;-1;-1;-1;-1;-1,5,-1,-1,-1,0,0"; done >> "$SAVE/save.txt"; echo "golden=1,499,0" >> "$SAVE/save.txt";; esac
 "$GAME" >"$T/game.log" 2>&1 & G=$!
 sleep 5; shot $P-0-title
 key Return 2
@@ -121,6 +121,11 @@ case $P in
   pick "Sign in"; pick "Leo"; secret 3; sleep 1; key Escape 1
   pick "Continue your game"; sleep 1; shot 5-continued
   W=("What Animal Are You? 11 questions" "Question 11" "You are... the" "Your animal name is" "Hello, Leo the" "Pet Spa. Take a deep breath" "Warm stones" "warm mud" "Royal Spa Day" "You adopted a Pony" "Welcome, Leo! You are signed in, and all your progress is kept" "Your password is set" "You are signed in as Leo" "Your progress is saved" "Your backup code is copied" "You are signed out" "Who is playing" "That is not the right password" "Welcome back, Leo! You are signed in" "Show Grounds");;
+6)
+  pick "Your Nature Name"; sleep 1; shot 6-1-nature; enter 7; key Return 1.5; shot 6-2-name; pick "Use "; sleep 1.5
+  pick "Your Animal Spirit"; sleep 1; enter 7; key Return 1.5; shot 6-3-spirit; pick "Thank you"; sleep 1; shot 6-4-grounds
+  pick "Your Animal Spirit"; sleep 1; key Escape 1
+  W=("Your Nature Name. 8 questions" "It is not a Native American name" "Your nature name is" "Hello, " "Your Animal Spirit. 8 questions" "Your animal spirit is the .* It brings you" "Hear its words for today" "Its words for today");;
 esac
 sleep 0.5; cleanup; trap - EXIT
 fail=$bad

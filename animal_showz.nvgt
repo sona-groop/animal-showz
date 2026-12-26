@@ -24,6 +24,8 @@
 #include "src/spa_ui.nvgt"
 #include "src/my_animal.nvgt"
 #include "src/my_animal_ui.nvgt"
+#include "src/about_you.nvgt"
+#include "src/about_you_ui.nvgt"
 
 World@ g_world = null;   // the game being played, or null on the title menus
 PawAudio g_audio;
@@ -169,6 +171,8 @@ void show_grounds_screen() {
 		m.add_item("Achievements: " + w.achieved.length() + " of " + g_achievements.length(), "achieve");
 		m.add_item("My Animals: " + w.raised() + " of " + MAX_PETS + ". Choose, adopt, or open the memory book", "animals");
 		m.add_item(@w.my_animal() == null ? "What Animal Are You? Find your animal and your animal name" : "What Animal Are You? You are " + w.my_animal().name() + " the " + g_species[w.my_animal().species].name + ". Play again", "me");
+		m.add_item("Your Nature Name" + (w.nature_name.empty() ? ": find a name from rivers, stars, wind and trees" : ": " + w.nature_name + ". Play again"), "nature");
+		m.add_item("Your Animal Spirit" + (w.spirit < 0 ? ": find the animal that cheers you on" : ": the " + g_species[w.spirit].name + ". Hear its words for today"), "spirit");
 		m.add_item("Game menu", "menu");
 		m.focus_first_item = false;
 		int at = keep.empty() ? 0 : m.get_item_index(keep);
@@ -218,6 +222,10 @@ void show_grounds_screen() {
 			spa_screen();
 		} else if (id == "me") {
 			my_animal_screen(w);
+		} else if (id == "nature") {
+			nature_name_screen(w);
+		} else if (id == "spirit") {
+			spirit_screen(w);
 		} else if (id == "ribbons") {
 			ribbon_wall_screen(p);
 		} else if (id == "goals") {
@@ -626,6 +634,8 @@ void how_to_play() {
 		"Beauty has 10 levels, from Cute to Breathtaking. Grooming Day, the Dress Up Challenge, clothes and the Beauty Salon all help. Happiness has 8 levels.",
 		"Pet Spa: ten warm, slow treatments, like a stone massage, a hot tub, a mud bath and a Royal Spa Day. Each one rests your animal and makes it happier and prettier. It helps it grow once between shows, races and games.",
 		"What Animal Are You? Eleven friendly questions find the animal that is most like you, and your animal name. Then that is you in the game, by that name. You can be in shows, races and games yourself. Your own animal takes no room, so you can still raise 10 others, and it never grows too old. Play again any time to become another animal; you keep your levels and ribbons.",
+		"Your Nature Name: eight questions find a name for you from nature, like rivers, stars, wind and trees, and tell you what it means. You can use it as your name in the game. It is made up for fun, and it is not a Native American name. Those are given to people by their own families and nations.",
+		"Your Animal Spirit: eight questions find the animal that cheers you on, and what it brings you, like courage, calm or joy. Visit it any day to hear its words for that day. It does not change which animal you are.",
 		"Tricks: choose Play with your animal. Each kind of animal has 5 tricks. You can also cuddle, play fetch, dance and take a photo.",
 		"Animal Shopping Center: ten shops with jackets, sweaters, dresses, bow ties, collars, hats, glasses, shoes, shirts and whole outfits, and also everyday clothes and costumes. Clothes are yours to keep, and any of your animals can wear them. A costume made for one kind of animal fits only that kind.",
 		"Walks: 8 steps, and things happen on the way. Choose what to do, and find coins. Make friends: play Tag, Tug of War, Memory Match, Tic Tac Toe and more with other animals. Walks and games make your animal tired. It rests by itself, and a nap in the barn helps at once.",

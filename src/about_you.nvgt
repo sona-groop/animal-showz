@@ -1,0 +1,146 @@
+// Two more friendly tests: Your Nature Name and Your Animal Spirit.
+// The same answers always give the same result. They are only for fun.
+// A nature name is not a Native American name: those are given by a person's
+// own family and nation, and the game says so.
+
+SelfQuestion@[] g_nature_questions;
+SelfQuestion@[] g_spirit_questions;
+
+void add_question(SelfQuestion@[]@ list, const string&in text, const string&in answers, int[]@ marks) {
+	SelfQuestion q;
+	q.text = text;
+	q.answers = answers.split("|");
+	for (uint i = 0; i < q.answers.length(); i++) {
+		q.main.insert_last(marks[i * 2]);
+		q.second.insert_last(marks[i * 2 + 1]);
+	}
+	list.insert_last(q);
+}
+
+// ---- Your Nature Name: a quality of yours, and a part of nature ----
+
+string[] g_nature_first = {"Steady|Brave|Tall|Bold", "Soft|Gentle|Quiet|Tender", "Dancing|Laughing|Singing|Merry", "Wise|Deep|Patient|Knowing",
+	"Golden|Shining|Silver|Bright", "Wild|Roaming|Swift|Open", "Warm|Kind|Caring|Friendly", "Dreaming|Misty|Morning|Evening"};
+string[] g_nature_last = {"River|Rain|Brook|Tide", "Star|Moon|Cloud|Sunrise", "Wind|Breeze|Feather|Echo", "Mountain|Stone|Canyon|Hill",
+	"Ember|Sunlight|Firefly|Campfire", "Cedar|Willow|Forest|Fern", "Meadow|Clover|Rose|Blossom", "Snow|Frost|Snowflake|Pine"};
+string[] g_nature_quality = {"You stand firm when things are hard.", "You are gentle, and others feel safe with you.", "You bring joy wherever you go.", "You think deeply and choose with care.",
+	"You shine, and you light up a room.", "You love to be free and to see new places.", "Your heart is warm, and you look after others.", "You are a dreamer, full of quiet wonder."};
+string[] g_nature_part = {"Like water, you always find a way.", "Like the sky, you look far and hope high.", "Like the wind, you carry good things from place to place.", "Like the land, others can lean on you.",
+	"Like a small fire, you keep others warm.", "Like a tree, you have deep roots and keep growing.", "Like a flower, you make the world more beautiful.", "Like winter, you bring peace and calm."};
+
+void init_nature_questions() {
+	if (g_nature_questions.length() > 0) return;
+	SelfQuestion@[]@ l = g_nature_questions;
+	{ int[] m = {7, 1, 4, 4, 1, 0, 5, 2}; add_question(l, "When do you feel most like yourself?", "At night, under the stars|In the middle of a sunny day|When it rains softly|On a windy day outside", m); }
+	{ int[] m = {0, 3, 1, 6, 3, 5, 2, 0}; add_question(l, "Where would you like to sit for an hour?", "On top of a high hill|In a field of flowers|Under an old tree|Beside a splashing stream", m); }
+	{ int[] m = {2, 2, 6, 4, 7, 7, 3, 1}; add_question(l, "Which sound do you love?", "Wind chimes|A crackling fire|The hush of new snow|Crickets on a clear night", m); }
+	{ int[] m = {6, 6, 0, 5, 5, 3, 4, 1}; add_question(l, "What do your friends come to you for?", "A hug|Help with something hard|An adventure|To be cheered up", m); }
+	{ int[] m = {5, 0, 3, 7, 6, 5, 2, 4}; add_question(l, "How do you like to travel?", "In a boat, wherever it goes|Slowly, and noticing everything|Together, holding hands|Singing all the way", m); }
+	{ int[] m = {1, 7, 4, 6, 0, 4, 7, 2}; add_question(l, "Which season feels like you?", "Quiet winter|Bright spring|Hot summer|Breezy autumn", m); }
+	{ int[] m = {3, 3, 2, 6, 5, 2, 6, 0}; add_question(l, "You find something on the ground. What do you hope it is?", "A very old stone|A flower nobody has seen|A feather|A shell to give away", m); }
+	{ int[] m = {0, 7, 1, 5, 4, 3, 7, 1}; add_question(l, "What would you like to leave in the world?", "Courage|Kindness|Something beautiful|A dream that came true", m); }
+}
+
+class NatureResult {
+	string name;
+	string why;
+}
+
+// Counts the marks; returns the highest. Equal marks: the answers decide.
+int top_mark(int[]@ counts, uint mix) {
+	int best = -1;
+	int[] equal;
+	for (uint i = 0; i < counts.length(); i++) {
+		if (counts[i] > best) {
+			best = counts[i];
+			equal.resize(0);
+		}
+		if (counts[i] == best) equal.insert_last(int(i));
+	}
+	return equal[mix % equal.length()];
+}
+
+uint count_marks(SelfQuestion@[]@ list, int[]@ answers, int[]@ first, int[]@ second) {
+	uint mix = 11;
+	for (uint i = 0; i < answers.length() && i < list.length(); i++) {
+		int a = ph_clampi(answers[i], 0, 3);
+		first[list[i].main[a]]++;
+		second[list[i].second[a]]++;
+		mix = (mix * 31 + uint(a) + 1) % 1000003;
+	}
+	return mix;
+}
+
+NatureResult@ find_nature_name(int[]@ answers) {
+	init_nature_questions();
+	int[] quality(8);
+	int[] part(8);
+	uint mix = count_marks(g_nature_questions, answers, quality, part);
+	int q = top_mark(quality, mix);
+	int n = top_mark(part, mix / 7);
+	NatureResult r;
+	r.name = g_nature_first[q].split("|")[(mix / 5) % 4] + " " + g_nature_last[n].split("|")[(mix / 23) % 4];
+	r.why = g_nature_quality[q] + " " + g_nature_part[n];
+	return r;
+}
+
+// The player goes by this name now, and so does the player's own animal.
+bool use_player_name(World@ w, const string&in raw) {
+	string n = clean_name(raw);
+	if (n.empty()) return false;
+	w.player_name = n;
+	if (@w.my_animal() != null) w.my_animal().nickname = n;
+	return true;
+}
+
+// ---- Your Animal Spirit: the animal that cheers you on ----
+
+string[] g_spirit_gifts = {"courage", "kindness", "joy", "wisdom", "calm", "freedom", "friendship", "hope"};
+string[] g_spirit_animals = {"lion|brown_bear|tiger|honey_badger", "deer|bunny|elephant|cow", "otter|monkey|seal|pony", "owl|sphinx|black_cat|kitsune",
+	"sea_turtle|panda|koala|pearl_whale", "hawk|horse|pegasus|cheetah", "puppy|moon_wolf|penguin|donkey", "star_dove|phoenix|unicorn|hummingbird"};
+string[] g_spirit_words = {"Take one brave step today. A small one counts.|You are stronger than you feel.|Stand tall. You belong here.|Being brave means trying, even when you are scared.",
+	"Be as kind to yourself as you are to others.|A gentle word can change a whole day.|Somebody is glad that you are here.|Soft hearts are strong hearts.",
+	"Do one thing today just because it is fun.|Laugh out loud. It is good for you.|Play is never a waste of time.|Look for one happy surprise today.",
+	"Listen first. The answer may already be there.|It is fine not to know yet.|Every mistake teaches you something.|Trust what you have learned.",
+	"Slow down. Take one long, deep breath.|You do not have to hurry to get there.|Rest is part of the journey.|Let the small worries float away.",
+	"Try something new today.|You may choose your own path.|Look up. The world is big and full of wonder.|Let go of one thing that holds you back.",
+	"Call or write to someone you love.|You never have to do it all alone.|A good friend is a treasure, and so are you.|Ask for help. It makes others happy to give it.",
+	"Tomorrow is a brand new day.|Good things are still on the way.|Even a small light shines in the dark.|You can begin again as often as you like."};
+
+void init_spirit_questions() {
+	if (g_spirit_questions.length() > 0) return;
+	SelfQuestion@[]@ l = g_spirit_questions;
+	{ int[] m = {0, 5, 4, 1, 6, 2, 3, 7}; add_question(l, "What would help you most today?", "A little more courage|Some peace and quiet|A good friend beside me|A good idea", m); }
+	{ int[] m = {5, 0, 1, 6, 7, 4, 2, 3}; add_question(l, "You dream that an animal walks beside you. What does it do?", "It runs ahead and calls me|It leans on me softly|It leads me to a light|It makes me laugh", m); }
+	{ int[] m = {4, 3, 6, 1, 0, 7, 5, 2}; add_question(l, "Where do you meet it?", "By still, deep water|At my own front door|On a dark path|In a wide, open field", m); }
+	{ int[] m = {3, 4, 2, 6, 1, 7, 0, 5}; add_question(l, "What do you like best about animals?", "How much they notice|How they play|How they love|How strong they are", m); }
+	{ int[] m = {7, 2, 5, 3, 4, 6, 6, 0}; add_question(l, "A hard day is over. What do you do?", "Think of tomorrow|Go outside and move|Rest somewhere warm|Tell somebody all about it", m); }
+	{ int[] m = {2, 7, 3, 0, 7, 5, 1, 4}; add_question(l, "Which gift would you give to everyone?", "Laughter|Good schools and books|Hope|Kindness", m); }
+	{ int[] m = {0, 6, 1, 3, 5, 0, 4, 2}; add_question(l, "Which words feel good to you?", "You can do it|You are loved|You are free|You can rest now", m); }
+	{ int[] m = {6, 4, 7, 1, 2, 5, 3, 1}; add_question(l, "What do you want more of in your life?", "Time with people I love|Things to look forward to|Fun|Things to learn", m); }
+}
+
+class SpiritResult {
+	int species = 0;
+	int gift = 0;
+}
+
+SpiritResult@ find_spirit(int[]@ answers) {
+	init_spirit_questions();
+	int[] first(8);
+	int[] second(8);
+	uint mix = count_marks(g_spirit_questions, answers, first, second);
+	int[] both(8);
+	for (int i = 0; i < 8; i++) both[i] = first[i] * 2 + second[i];
+	SpiritResult r;
+	r.gift = top_mark(both, mix);
+	r.species = species_by_sound(g_spirit_animals[r.gift].split("|")[(mix / 11) % 4]);
+	return r;
+}
+
+// Its words for a day: the same all day, and new ones the next day.
+string spirit_message(int gift, int day) {
+	string[]@ l = g_spirit_words[ph_clampi(gift, 0, 7)].split("|");
+	int d = (day < 0) ? -day : day;
+	return l[d % l.length()];
+}
