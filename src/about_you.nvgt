@@ -89,7 +89,7 @@ bool use_player_name(World@ w, const string&in raw) {
 	string n = clean_name(raw);
 	if (n.empty()) return false;
 	w.player_name = n;
-	if (@w.my_animal() != null) w.my_animal().nickname = n;
+	if (@w.my_animal() != null && w.avatar_kind != 0) w.my_animal().nickname = n;
 	return true;
 }
 
@@ -143,4 +143,68 @@ string spirit_message(int gift, int day) {
 	string[]@ l = g_spirit_words[ph_clampi(gift, 0, 7)].split("|");
 	int d = (day < 0) ? -day : day;
 	return l[d % l.length()];
+}
+
+// ---- Who do you want to be? ----
+
+const int WHO_PERSON = 0; // the avatar you make yourself
+const int WHO_ANIMAL = 1; // the animal from What Animal Are You?
+const int WHO_SPIRIT = 2; // your animal spirit
+
+// The animal each choice would be, or -1 for a person or a test not done yet.
+int who_species(World@ w, int who) {
+	if (who == WHO_ANIMAL) return w.test_animal;
+	if (who == WHO_SPIRIT) return w.spirit;
+	return -1;
+}
+
+// Names to choose from: from the tests, and the ones already in use.
+string[]@ names_to_choose(World@ w, const string&in account) {
+	string[] all = {w.player_name, w.test_name, w.nature_name, account};
+	string[] res;
+	for (uint i = 0; i < all.length(); i++) {
+		string n = clean_name(all[i]);
+		if (!n.empty() && res.find(n) < 0) res.insert_last(n);
+	}
+	return res;
+}
+
+// Makes this the player's avatar. As a person, your own animal stays with you
+// and keeps its own name.
+bool become(World@ w, int who, const string&in raw) {
+	string name = clean_name(raw);
+	if (name.empty()) return false;
+	if (who == WHO_PERSON) {
+		w.avatar_kind = WHO_PERSON;
+		w.player_name = name;
+		return true;
+	}
+	int s = who_species(w, who);
+	if (s < 0 || @become_animal(w, s, name) == null) return false;
+	w.avatar_kind = who;
+	return true;
+}
+
+// ---- A gift of coins, once for each game: the developers get more ----
+
+const int DEVELOPER_COINS = 50000;
+const int PLAYER_COINS = 5000;
+string[] g_developers = {"josh", "joshua", "carol", "chase", "kevin"}; // the same names as in Open World
+
+bool is_developer(const string&in name) {
+	string[]@ f = clean_name(name).lower().split(" ");
+	return f.length() > 0 && g_developers.find(f[0]) >= 0;
+}
+
+// A developer who got the players' gift first, before giving a name, gets the
+// rest. Returns the coins given now.
+int give_coin_gift(World@ w, const string&in account) {
+	bool dev = is_developer(w.player_name) || is_developer(account);
+	int all = dev ? DEVELOPER_COINS : PLAYER_COINS;
+	int now = all - w.coin_gift;
+	if (now <= 0) return 0;
+	w.coin_gift = all;
+	w.money += now;
+	w.emit(EV_GIFT, now, (dev ? "A gift for a developer of Animal Showz: " : "A gift for you: ") + now + " coins! You have " + w.money + " coins.");
+	return now;
 }

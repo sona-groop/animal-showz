@@ -614,6 +614,56 @@ void test_about_you() {
 	check(b.deserialize("version=5\nmoney=5\nspirit=999,3\n") && b.spirit == -1 && b.nature_name.empty(), "A wrong or older save is fine");
 }
 
+void test_who() {
+	World w;
+	w.new_game();
+	w.player_name = "Sam";
+	check(w.avatar_kind == WHO_PERSON && !become(w, WHO_ANIMAL, "A") && !become(w, WHO_SPIRIT, "A") && w.pets.length() == 0, "No animal to be before the tests");
+	w.test_animal = species_by_sound("lion");
+	w.test_name = "Mighty Diamond";
+	w.spirit = species_by_sound("owl");
+	w.nature_name = "Silver River";
+	string[]@ l = names_to_choose(w, "Sam");
+	check(l.length() == 3 && l[0] == "Sam" && l[1] == "Mighty Diamond" && l[2] == "Silver River", "Every name once");
+	check(become(w, WHO_SPIRIT, "Silver River") && w.avatar_kind == WHO_SPIRIT && g_species[w.my_animal().species].sound == "owl" && w.player_name == "Silver River", "You can be your animal spirit");
+	w.my_animal().show_level = 77;
+	check(become(w, WHO_ANIMAL, "Mighty Diamond") && g_species[w.my_animal().species].sound == "lion" && w.my_animal().show_level == 77 && w.pets.length() == 1, "Or the animal from the test, with the same levels");
+	check(become(w, WHO_PERSON, "Sam") && w.avatar_kind == WHO_PERSON && w.player_name == "Sam" && w.my_animal().name() == "Mighty Diamond", "Or a person, and your animal keeps its name");
+	w.set_name(w.my_animal().id, "Goldie");
+	check(w.player_name == "Sam", "Naming your animal does not rename a person");
+	World b;
+	check(b.deserialize(w.serialize()) && b.avatar_kind == WHO_PERSON && b.test_animal == w.test_animal && b.test_name == "Mighty Diamond" && b.serialize() == w.serialize(), "It is saved");
+	become(w, WHO_SPIRIT, "Sam");
+	check(b.deserialize(w.serialize()) && b.avatar_kind == WHO_SPIRIT, "The animal spirit is saved too");
+	w.test_animal = -1;
+	check(b.deserialize(w.serialize()) && b.test_animal == -1 && b.avatar_kind == WHO_SPIRIT, "Being your spirit does not fill in the other test");
+	w.test_animal = species_by_sound("lion");
+	// A 1.2.0 game, where the player was an animal already.
+	string old = w.serialize();
+	old = old.replace("avatar_kind=2\n", "").replace("test_animal=" + w.test_animal + ",Mighty Diamond\n", "");
+	check(b.deserialize(old) && b.avatar_kind == WHO_ANIMAL && b.test_animal == w.spirit && b.test_name == "Sam", "An older game keeps who you are");
+
+	// The coin gifts.
+	World c;
+	c.new_game();
+	c.player_name = "Mia";
+	check(give_coin_gift(c, "") == 5000 && c.money == START_COINS + 5000, "Every player gets 5,000");
+	check(give_coin_gift(c, "") == 0 && c.money == START_COINS + 5000, "Only once");
+	check(b.deserialize(c.serialize()) && give_coin_gift(b, "") == 0, "Not again after closing the game");
+	c.player_name = "carol";
+	check(give_coin_gift(c, "") == 45000 && c.money == START_COINS + 50000 && give_coin_gift(c, "") == 0, "A developer who gives a name later has 50,000 in all");
+	string[] devs = {"Josh", "JOSHUA", "Carol", "Chase", "Kevin", "Carol Star"};
+	for (uint i = 0; i < devs.length(); i++) {
+		c.new_game();
+		c.player_name = devs[i];
+		check(give_coin_gift(c, "") == 50000 && c.money == START_COINS + 50000, "50,000 for " + devs[i]);
+	}
+	c.new_game();
+	c.player_name = "Mighty Diamond";
+	check(give_coin_gift(c, "Josh") == 50000, "The name you sign in with counts too");
+	check(!is_developer("Caroline") && !is_developer("Joshy") && !is_developer(""), "Names that only look alike do not");
+}
+
 // Can an animal reach show level 2,000 in one life, playing well but not perfectly?
 void test_one_life_is_enough() {
 	World w;
@@ -660,6 +710,7 @@ void main() {
 	test_spa(); took("Spa");
 	test_my_animal(); took("What Animal Are You");
 	test_about_you(); took("Nature name and animal spirit");
+	test_who(); took("Avatar and coin gifts");
 	test_old_age(); took("Old age");
 	test_one_life_is_enough(); took("One life");
 	test_files(); took("Files");

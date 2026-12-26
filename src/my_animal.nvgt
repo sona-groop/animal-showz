@@ -153,6 +153,7 @@ Pet@ become_animal(World@ w, int species, const string&in raw) {
 	p.nickname = name;
 	p.name_asked = true;
 	w.player_name = name;
+	w.avatar_kind = 1; // the animal is the avatar now
 	w.companion = p.id;
 	w.task_need = NEED_NONE;
 	w.emit(EV_ADOPT, species, "Hello, " + name + " the " + g_species[species].name + "! That is you in the game now. " + g_species[species].word);

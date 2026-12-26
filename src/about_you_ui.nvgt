@@ -42,7 +42,65 @@ void spirit_screen(World@ w) {
 	Species@ s = g_species[r.species];
 	play_sound_now("sounds/spa_bells.wav", -8.0);
 	play_sound_now(s.sound_file(), -2.0);
-	string[] names = {"Thank you, " + s.name};
+	string[] names = {"Thank you, " + s.name + ". Go on"};
 	string[] ids = {"back"};
 	star_page("Your animal spirit is the " + s.name + "! " + s.word + " It brings you " + g_spirit_gifts[r.gift] + ". " + s.about + " " + spirit_words(w) + " Come back any day to hear new words.", names, ids);
+	if (!g_quit_to_title) who_screen(w);
+}
+
+string account_name() {
+	return @g_players.me() == null ? "" : g_players.me().name;
+}
+
+string who_words(World@ w) {
+	Pet@ me = w.my_animal();
+	string n = w.player_name.empty() ? "" : w.player_name + ", ";
+	return (w.avatar_kind == WHO_PERSON || @me == null) ? n + "a person" : n + "the " + g_species[me.species].name;
+}
+
+// Choose your avatar: a person, the animal from the test, or your spirit.
+void who_screen(World@ w, const string&in hello = "") {
+	string head = hello;
+	while (true) {
+		menu@ m = make_menu(head + (head.empty() ? "" : " ") + "Who do you want to be? Choose your avatar. Now you are " + who_words(w) + "." + nav_hint());
+		head = "";
+		m.add_item("A person", "p");
+		m.add_item(w.test_animal < 0 ? "An animal like me: take the test What Animal Are You?" : "The " + g_species[w.test_animal].name + ", from What Animal Are You?", w.test_animal < 0 ? "test" : "a");
+		m.add_item(w.spirit < 0 ? "My animal spirit: take the test first" : "The " + g_species[w.spirit].name + ", my animal spirit", w.spirit < 0 ? "spirit" : "s");
+		m.add_item("Change how I look as a person", "look");
+		m.add_item("Stay as I am", "back");
+		string id = run_menu(m);
+		if (id.empty() || id == "back") return;
+		if (id == "look") {
+			avatar_screen();
+			continue;
+		}
+		if (id == "test") {
+			if (my_animal_screen(w)) return;
+			continue;
+		}
+		if (id == "spirit") {
+			spirit_screen(w); // it ends with this same question
+			return;
+		}
+		int who = (id == "p") ? WHO_PERSON : (id == "a" ? WHO_ANIMAL : WHO_SPIRIT);
+		int s = who_species(w, who);
+		menu@ c = make_menu((s < 0 ? "As a person" : "As the " + g_species[s].name) + ", what is your name?" + nav_hint());
+		string[]@ l = names_to_choose(w, account_name());
+		for (uint i = 0; i < l.length(); i++) c.add_item(l[i], "" + i);
+		c.add_item("Spell another name", "spell");
+		c.add_item("Go back", "back");
+		string pick = run_menu(c);
+		if (pick.empty() || pick == "back") continue;
+		string name = pick == "spell" ? spell_name_screen("character") : l[parse_int(pick)];
+		if (name.empty() || !become(w, who, name)) continue;
+		w.save();
+		string t = star_news(w);
+		if (s < 0) t = "You are " + w.player_name + ", a person. " + (@w.my_animal() == null ? "" : "Your own animal, " + w.my_animal().name() + " the " + g_species[w.my_animal().species].name + ", stays with you, under My Animals.");
+		else t += " Your levels and ribbons are kept.";
+		string[] n2 = {"Go on"};
+		string[] i2 = {"back"};
+		star_page(t + " You can change this any time.", n2, i2);
+		return;
+	}
 }

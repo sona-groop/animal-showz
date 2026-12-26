@@ -1,4 +1,4 @@
-Animal Showz v1.2.0
+Animal Showz v1.3.0
 Show off every kind of animal: an accessible animal show game
 for Windows (NVDA), Linux and Sona (Linda), and Android (TalkBack)
 Made with NVGT (NonVisual Gaming Toolkit)
@@ -36,6 +36,11 @@ YOUR NATURE NAME, AND YOUR ANIMAL SPIRIT
   by their own families and nations.
 - Your Animal Spirit: eight questions find the animal that cheers you on, and
   what it brings you. It has new words for you every day.
+- Choose your avatar: be a person, the animal from What Animal Are You?, or your
+  animal spirit, with the name you like best. You keep your levels and ribbons.
+  You can change it any time.
+- A gift of coins, once for each game: 5,000 for every player, and 50,000 for
+  the developers, who are known by their names.
 
 GAMES
 -----

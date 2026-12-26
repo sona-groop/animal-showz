@@ -1208,6 +1208,10 @@ class World {
 	string nature_name = "";  // from Your Nature Name
 	int spirit = -1;          // your animal spirit: a species, or -1
 	int spirit_gift = 0;      // what it brings you
+	int test_animal = -1;     // from What Animal Are You?: a species, or -1
+	string test_name = "";    // and the animal name it gave
+	int avatar_kind = 0;      // who you are: WHO_PERSON, WHO_ANIMAL or WHO_SPIRIT
+	int coin_gift = 0;        // coins given as a gift, once for each game
 	int stroller = -1;        // the stroller you push (an item), or -1
 	bool riding = false;      // your pet is riding in the stroller
 	float hunt_wait = 0.0;    // seconds until the next egg hunt
@@ -1344,6 +1348,10 @@ class World {
 		nature_name = "";
 		spirit = -1;
 		spirit_gift = 0;
+		test_animal = -1;
+		test_name = "";
+		avatar_kind = 0;
+		coin_gift = 0;
 		stroller = -1;
 		riding = false;
 		hunt_wait = 0.0;
@@ -1964,7 +1972,7 @@ class World {
 		if (n.empty()) return false;
 		p.nickname = n;
 		p.name_asked = true;
-		if (p.me) player_name = n;
+		if (p.me && avatar_kind != 0) player_name = n;
 		emit(EV_INFO, 0, "Your " + g_species[p.species].name + " is called " + n + " now.");
 		return true;
 	}
@@ -2185,6 +2193,9 @@ class World {
 		for (uint i = 0; i < pets.length(); i++) if (pets[i].golden > 0 || pets[i].cared > 0) s += "golden=" + pets[i].id + "," + pets[i].golden + "," + pets[i].cared + "\n";
 		if (!nature_name.empty()) s += "nature_name=" + clean_name(nature_name) + "\n";
 		if (spirit >= 0) s += "spirit=" + spirit + "," + spirit_gift + "\n";
+		if (test_animal >= 0) s += "test_animal=" + test_animal + "," + clean_name(test_name) + "\n";
+		if (coin_gift > 0) s += "coin_gift=" + coin_gift + "\n";
+		s += "avatar_kind=" + avatar_kind + "\n";
 		if (@my_animal() != null) s += "me=" + my_animal().id + "\n";
 		for (uint i = 0; i < memories.length(); i++) {
 			Memory@ m = memories[i];
@@ -2217,10 +2228,15 @@ class World {
 		nature_name = "";
 		spirit = -1;
 		spirit_gift = 0;
+		test_animal = -1;
+		test_name = "";
+		avatar_kind = 0;
+		coin_gift = 0;
 		stroller = -1;
 		riding = false;
 		int version = 0;
 		topped_up = false;
+		int kind = -1;
 		string[]@ lines = raw.split("\n");
 		for (uint i = 0; i < lines.length(); i++) {
 			string line = lines[i].trim_whitespace();
@@ -2250,6 +2266,16 @@ class World {
 			else if (k == "shells") shells = parse_int(v);
 			else if (k == "petshow") load_show(this, v);
 			else if (k == "nature_name") nature_name = clean_name(v);
+			else if (k == "coin_gift") coin_gift = parse_int(v);
+			else if (k == "avatar_kind") kind = ph_clampi(parse_int(v), 0, 2);
+			else if (k == "test_animal") {
+				string[]@ f = v.split(",");
+				int s = parse_int(f[0]);
+				if (f.length() >= 2 && s >= 0 && s < int(g_species.length())) {
+					test_animal = s;
+					test_name = clean_name(f[1]);
+				}
+			}
 			else if (k == "spirit") {
 				string[]@ f = v.split(",");
 				int s = parse_int(f[0]);
@@ -2352,6 +2378,13 @@ class World {
 				if (idx >= 0 && idx < int(furniture_owned.length())) furniture_owned[idx] = true;
 			}
 		}
+		// Games from 1.1.0 and 1.2.0: the player's animal is who they are.
+		Pet@ mine = my_animal();
+		if (@mine != null && kind < 0) {
+			test_animal = mine.species;
+			test_name = mine.name();
+		}
+		avatar_kind = (@mine == null) ? 0 : (kind < 0 ? 1 : kind);
 		if (find_pet(companion) is null && pets.length() > 0) companion = pets[0].id;
 		if (stroller >= int(g_items.length()) || (stroller >= 0 && (g_items[stroller].kind != ITEM_STROLLER || item_counts[stroller] <= 0))) stroller = -1;
 		if (stroller < 0) riding = false;

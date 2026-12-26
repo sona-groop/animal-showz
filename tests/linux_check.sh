@@ -5,7 +5,8 @@
 # reader you are using. Pictures go to tests/shots.
 # PART=1 is a new game, PART=2 the show and games, PART=3 shopping, the salon
 # and lists, PART=4 ten animals and a goodbye, PART=5 What Animal Are You, the
-# Pet Spa and signing in, PART=6 Your Nature Name and Your Animal Spirit. They can run side by side.
+# Pet Spa and signing in, PART=6 Your Nature Name, Your
+# Animal Spirit and choosing who to be. They can run side by side.
 # Run: nix-shell -p 'python3.withPackages(p:[p.pygobject3])' dbus xvfb pulseaudio xdotool imagemagick --run tests/linux_check.sh
 # It tests result/bin/animal-showz, so run nix-build first.
 set -u
@@ -123,9 +124,11 @@ case $P in
   W=("What Animal Are You? 11 questions" "Question 11" "You are... the" "Your animal name is" "Hello, Leo the" "Pet Spa. Take a deep breath" "Warm stones" "warm mud" "Royal Spa Day" "You adopted a Pony" "Welcome, Leo! You are signed in, and all your progress is kept" "Your password is set" "You are signed in as Leo" "Your progress is saved" "Your backup code is copied" "You are signed out" "Who is playing" "That is not the right password" "Welcome back, Leo! You are signed in" "Show Grounds");;
 6)
   pick "Your Nature Name"; sleep 1; shot 6-1-nature; enter 7; key Return 1.5; shot 6-2-name; pick "Use "; sleep 1.5
-  pick "Your Animal Spirit"; sleep 1; enter 7; key Return 1.5; shot 6-3-spirit; pick "Thank you"; sleep 1; shot 6-4-grounds
+  pick "Your Animal Spirit"; sleep 1; enter 7; key Return 1.5; shot 6-3-spirit; pick "Thank you"; sleep 1; shot 6-4-who
+  pick "The Tiger, my animal spirit"; sleep 0.5; pick "Tall Stone"; sleep 0.5; pick "Go on"; sleep 1; shot 6-5-animal
+  pick "Choose your avatar"; pick "A person"; pick "Spell another"; pick "J"; pick "O"; pick "Done"; sleep 0.5; pick "Go on"; sleep 1; shot 6-6-person; key Up; sleep 1; key Down
   pick "Your Animal Spirit"; sleep 1; key Escape 1
-  W=("Your Nature Name. 8 questions" "It is not a Native American name" "Your nature name is" "Hello, " "Your Animal Spirit. 8 questions" "Your animal spirit is the .* It brings you" "Hear its words for today" "Its words for today");;
+  W=("Your Nature Name. 8 questions" "It is not a Native American name" "Your nature name is" "Hello, " "Your Animal Spirit. 8 questions" "Your animal spirit is the .* It brings you" "Hear its words for today" "Its words for today" "A gift for a developer of Animal Showz: 50000 coins" "Who do you want to be" "Hello, Tall Stone the Tiger" "You are Jo, a person. Your own animal, Tall Stone the Tiger" "Your animal is Tall Stone the Tiger");;
 esac
 sleep 0.5; cleanup; trap - EXIT
 fail=$bad

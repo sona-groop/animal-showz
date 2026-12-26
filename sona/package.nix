@@ -10,7 +10,7 @@
 , libpulseaudio, alsa-lib, pipewire, speechd-minimal, udev, libdecor }:
 
 let
-  version = "1.2.0";
+  version = "1.3.0";
   libs = [ dbus.lib libarchive.lib libx11 libxext libxcursor libxi libxrandr
     libxfixes libxscrnsaver libxrender libxinerama libxkbcommon wayland libGL
     libpulseaudio alsa-lib pipewire speechd-minimal udev.out libdecor ];
@@ -19,7 +19,7 @@ in stdenv.mkDerivation {
   inherit version;
   src = if bundle != null then bundle else fetchurl {
     url = "https://github.com/sona-groop/animal-showz/releases/download/v${version}/AnimalShowz-Linux.tar.gz";
-    hash = "sha256-mW/PtbTb/TcqmMTIMFMmAN2Tvt5Ao8b3OUmU9lMAJJk=";
+    hash = "sha256-RPQNe7QXRA1Q5zW2KZl79KmeBBhEfJGr+GNfj3TQFAg=";
   };
   sourceRoot = ".";
   nativeBuildInputs = [ makeWrapper ];

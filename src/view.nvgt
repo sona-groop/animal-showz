@@ -1090,7 +1090,10 @@ class PawView {
 			float sh = float(height) * 0.42;
 			draw_place(world.travel_to >= 0 ? world.travel_to : world.place, 0, 44.0, float(width), sh);
 			// You stand next to your pet.
-			draw_avatar(world.avatar, float(width) / 2.0 - sh * 0.55, 44.0 + sh * 0.93, sh * 0.62);
+			// As an animal, your own photo is there, once.
+			Pet@ mine = (world.avatar_kind != 0) ? world.my_animal() : null;
+			if (@mine == null) draw_avatar(world.avatar, float(width) / 2.0 - sh * 0.55, 44.0 + sh * 0.93, sh * 0.62);
+			else if (mine !is p) draw_pet(mine, float(width) / 2.0 - sh * 0.62, 44.0 + sh * 0.62, sh * 0.28);
 			if (@p != null) {
 				float pcx = float(width) / 2.0;
 				float pcy = 44.0 + sh * 0.62;

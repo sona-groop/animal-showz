@@ -24,6 +24,9 @@ bool my_animal_screen(World@ w) {
 	int[] answers;
 	if (!ask_questions(g_self_questions, "What Animal Are You? " + g_self_questions.length() + " questions, with no wrong answers.", answers)) return false;
 	SelfResult@ r = find_my_animal(answers);
+	w.test_animal = r.species; // to choose later too
+	w.test_name = r.name;
+	w.save();
 	Species@ s = g_species[r.species];
 	play_sound_now("sounds/cheer.wav", -6.0);
 	play_sound_now(s.sound_file(), -2.0);
